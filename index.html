@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Adnan Video — الموقع الرسمي لتحميل التطبيق</title>
+    <meta
+      name="description"
+      content="Adnan Video للأندرويد — تحميل الفيديوهات والصوتيات بأقصى سرعة مع الاستئناف من نقطة التوقف والمشغّل العائم PiP."
+    />
+    <meta name="theme-color" content="#060913" />
+    <meta property="og:title" content="Adnan Video — الموقع الرسمي" />
+    <meta
+      property="og:description"
+      content="تطبيق تحميل الفيديوهات والصوتيات السريع للأندرويد بدون إعلانات مع المشغّل العائم."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Cairo", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Cairo", system-ui, -apple-system, sans-serif;
+        background-color: #060913;
+      }
+      .font-mono-tabular {
+        font-family: "JetBrains Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body class="bg-[#060913] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-white min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-[#060913]/85 backdrop-blur-md border-b border-slate-800/80">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[2px] shadow-lg shadow-indigo-500/20 shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#0B1120] flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-lg text-white truncate">Adnan Video</span>
+              <span
+                id="heroVersionBadge"
+                dir="ltr"
+                class="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-cyan-300 border border-indigo-400/30"
+              >v1.4.0</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">تحميل أسهل .. وأسرع .. وأكثر تحكماً</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="#download"
+            class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition shadow-lg shadow-indigo-600/25"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <path d="m7 11 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <span>تحميل التطبيق</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Dynamic Maintenance Banner (Shown only when app_enabled === false) -->
+      <section id="maintenanceBanner" class="hidden max-w-5xl mx-auto px-4 pt-5">
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/35 px-4 py-3.5 flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-amber-300">تنبيه صيانة مؤقت</p>
+            <p id="maintenanceBannerText" class="text-xs sm:text-sm text-amber-100/90 mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden py-10 sm:py-16 px-4">
+        <div class="pointer-events-none absolute -top-28 right-1/4 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-cyan-500/15 blur-3xl"></div>
+
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
+          <div class="lg:col-span-7 space-y-5 text-center lg:text-start">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0B1120] border border-slate-800 text-xs text-cyan-300 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>الإصدار الرسمي للأندرويد · بدون إعلانات</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+              حمّل فيديوهاتك وصوتياتك
+              <span class="block text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 via-indigo-400 to-violet-400 mt-1">
+                بأعلى جودة وأقصى سرعة
+              </span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              تطبيق <strong class="text-white">Adnan Video</strong> يجمع لك سرعة التحميل المتوازي، والاستئناف الحقيقي من نقطة التوقف، ومتصفحاً مدمجاً يلتقط الوسائط تلقائياً، مع مشغّل فيديو عائم يعمل فوق التطبيقات.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <a
+                href="#download"
+                class="min-h-[48px] px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold inline-flex items-center gap-2 shadow-xl shadow-indigo-600/25 transition"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12" />
+                  <path d="m7 11 5 5 5-5" />
+                  <path d="M5 20h14" />
+                </svg>
+                <span>تحميل APK الآن</span>
+              </a>
+
+              <a
+                href="https://t.me/adnan_downloader"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="min-h-[48px] px-5 py-3 rounded-2xl bg-[#0B1120] hover:bg-slate-900 border border-slate-700/80 text-slate-100 text-sm font-bold inline-flex items-center gap-2 transition"
+              >
+                <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+                <span>القناة الرسمية</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Phone Summary Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/90">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                      <path d="M12 18h.01" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-xs text-slate-400">حالة الإصدار المباشرة</p>
+                    <p id="liveVersionTitle" class="text-sm font-bold text-white" dir="ltr">Adnan Video v1.4.0</p>
+                  </div>
+                </div>
+                <span id="liveStatusPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  متاح ويعمل
+                </span>
+              </div>
+
+              <div class="space-y-2.5 text-xs sm:text-sm">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#10182C] border border-slate-800/80">
+                  <span class="text-slate-400">ملاحظة التحديث</span>
+                  <span id="liveUpdateNote" class="text-slate-100 font-semibold text-end max-w-[65%] truncate">
+                    تحسين السرعة واستقرار المشغّل العائم
+                  </span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#10182C] border border-slate-800/80">
+                  <span class="text-slate-400">المعماريات المدعومة</span>
+                  <span dir="ltr" class="font-mono-tabular text-cyan-300 font-semibold">arm64-v8a · armeabi-v7a</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#10182C] border border-slate-800/80">
+                  <span class="text-slate-400">الدعم الفني</span>
+                  <a
+                    id="summaryContactLink"
+                    href="https://t.me/L55056"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    class="font-mono-tabular text-sky-400 hover:underline font-semibold"
+                  >@L55056</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download APK Section -->
+      <section id="download" class="py-8 sm:py-12 px-4">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="text-center space-y-1.5">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">تحميل تطبيق Adnan Video للأندرويد</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              اختر النسخة المناسبة لمعالج هاتفك — يتم جلب الروابط مباشرة من ملف الإصدارات الرسمي
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- ARM64 Card -->
+            <div class="rounded-3xl bg-[#0B1120] border border-indigo-500/40 p-5 sm:p-6 shadow-xl flex flex-col justify-between gap-4 relative overflow-hidden">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-400/30">
+                    الموصى به لمعظم الهواتف الحديثة
+                  </span>
+                  <span dir="ltr" class="font-mono-tabular text-xs font-bold text-slate-300">arm64-v8a</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-white">نسخة Android 64-bit</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  الخيار الأفضل والأسرع لجميع هواتف الأندرويد الحديثة (أندرويد 8 وما فوق)، بأداء محسن لمحرك التحميل والمعالجة.
+                </p>
+              </div>
+
+              <div id="arm64ActionWrap" class="pt-1">
+                <a
+                  id="arm64Btn"
+                  href="https://t.me/adnan_downloader"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold flex items-center justify-center gap-2 transition"
+                >
+                  <span>جارٍ التحقق من رابط التحميل...</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- ARM32 Card -->
+            <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-5 sm:p-6 shadow-xl flex flex-col justify-between gap-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                    للأجهزة القديمة والـ 32-bit
+                  </span>
+                  <span dir="ltr" class="font-mono-tabular text-xs font-bold text-slate-400">armeabi-v7a</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-white">نسخة Android 32-bit</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  مخصصة للهواتف الاقتصادية والقديمة التي تستخدم معمارية 32-bit أو إذا تعذّر تثبيت نسخة 64-bit.
+                </p>
+              </div>
+
+              <div id="arm32ActionWrap" class="pt-1">
+                <a
+                  id="arm32Btn"
+                  href="https://t.me/adnan_downloader"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition"
+                >
+                  <span>جارٍ التحقق من رابط التحميل...</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="py-8 sm:py-12 px-4">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="text-center space-y-1.5">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">لماذا تطبيق Adnan Video؟</h2>
+            <p class="text-xs sm:text-sm text-slate-400">صُمم بعناية ليكون سريعاً، مستقراً، وسهل الاستخدام على هاتفك</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-[#0B1120] border border-slate-800 p-5 flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">التحميل المتوازي السريع وتجاوز التوقف عند 1%</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  بدء فوري للتحميل عبر تقسيم آمن ومستقر، مع تجاوز مشكلة تعليق التحميل عند 1% وحماية تلقائية من بطء الاتصال.
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#0B1120] border border-slate-800 p-5 flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">إيقاف مؤقت واستئناف من نقطة التوقف</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  أوقف التحميل مؤقتاً في أي وقت وأكمله لاحقاً من نفس النقطة دون ضياع البيانات المحمّلة، مع دعم عدة مهام معاً.
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#0B1120] border border-slate-800 p-5 flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="14" x="2" y="5" rx="2" />
+                  <rect width="8" height="5" x="12" y="12" rx="1" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">المشغّل العائم وصورة داخل صورة (PiP)</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  شاهد فيديوهاتك أوفلاين في نافذة عائمة فوق التطبيقات الأخرى، مع حفظ تلقائي لموضع التوقف وخيار التكرار التلقائي.
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#0B1120] border border-slate-800 p-5 flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">متصفح ذكي وتجربة آمنة بلا إعلانات</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  ابحث وتصفح بسهولة مع اكتشاف تلقائي لروابط الفيديو والصوت بجودات تصل إلى 4K في واجهة نظيفة تحترم خصوصيتك.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Announcements Section from control.json -->
+      <section id="announcementsSection" class="py-6 px-4 hidden">
+        <div class="max-w-5xl mx-auto space-y-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-white">آخر إعلانات وتحديثات التطبيق</h2>
+          <div id="announcementsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- Official Telegram & Support Card -->
+      <section class="py-8 sm:py-12 px-4">
+        <div class="max-w-5xl mx-auto rounded-3xl bg-gradient-to-l from-[#0B1120] via-[#10182C] to-[#0B1120] border border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-cyan-400">القناة الرسمية والدعم الفني</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">ابقَ على اطلاع بآخر التحديثات</h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              انضم إلى قناة تليجرام الرسمية <span dir="ltr" class="font-mono-tabular text-sky-400 font-semibold">@adnan_downloader</span> للحصول على الإصدارات الجديدة فور صدورها، أو تواصل مع الدعم المباشر لأي استفسار.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto shrink-0">
+            <a
+              href="https://t.me/adnan_downloader"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 md:flex-none min-h-[46px] px-5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+            >
+              <span>انضم للقناة (@adnan_downloader)</span>
+            </a>
+
+            <a
+              id="supportContactBtn"
+              href="https://t.me/L55056"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 md:flex-none min-h-[46px] px-5 py-2.5 rounded-2xl bg-[#0B1120] hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+            >
+              <span>تواصل مع الدعم (@L55056)</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-500">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Adnan Video Downloader · جميع الحقوق محفوظة</span>
+        <a href="https://t.me/adnan_downloader" target="_blank" rel="noopener noreferrer" dir="ltr" class="font-mono-tabular text-cyan-400 hover:underline">
+          t.me/adnan_downloader
+        </a>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const RAW_CONTROL_URL =
+          "https://raw.githubusercontent.com/Adnan20262027/adnan-video-site/main/public/control.json";
+
+        function sanitizeHttpUrl(raw) {
+          if (!raw || typeof raw !== "string") return "";
+          const trimmed = raw.trim();
+          if (!trimmed) return "";
+          try {
+            const u = new URL(trimmed);
+            if (u.protocol === "https:" || u.protocol === "http:") return u.toString();
+          } catch {}
+          return "";
+        }
+
+        function escHtml(str) {
+          return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function renderApkButton(elId, url, isPrimary) {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const safe = sanitizeHttpUrl(url);
+          if (safe) {
+            el.href = safe;
+            el.removeAttribute("aria-disabled");
+            el.className = isPrimary
+              ? "w-full min-h-[48px] px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition"
+              : "w-full min-h-[48px] px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition";
+            el.innerHTML = `
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              <span>تحميل APK المباشر</span>
+            `;
+          } else {
+            el.href = "https://t.me/adnan_downloader";
+            el.className =
+              "w-full min-h-[48px] px-4 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition";
+            el.innerHTML = `
+              <span>رابط APK قيد النشر — تابع القناة الرسمية</span>
+            `;
+          }
+        }
+
+        function applyControlData(cfg) {
+          const version = (cfg.latest_version || "1.4.0").trim();
+          const heroBadge = document.getElementById("heroVersionBadge");
+          const titleVer = document.getElementById("liveVersionTitle");
+          const updateNote = document.getElementById("liveUpdateNote");
+          const statusPill = document.getElementById("liveStatusPill");
+          const maintBanner = document.getElementById("maintenanceBanner");
+          const maintText = document.getElementById("maintenanceBannerText");
+
+          if (heroBadge) heroBadge.textContent = "v" + version.replace(/^v/i, "");
+          if (titleVer) titleVer.textContent = "Adnan Video v" + version.replace(/^v/i, "");
+          if (updateNote && cfg.update_message) {
+            updateNote.textContent = cfg.update_message;
+          }
+
+          if (cfg.app_enabled === false) {
+            if (statusPill) {
+              statusPill.textContent = "تحت الصيانة";
+              statusPill.className =
+                "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+            }
+            if (maintBanner && maintText) {
+              maintText.textContent = cfg.maintenance_message || "التطبيق قيد الصيانة حالياً، سنعود قريباً.";
+              maintBanner.classList.remove("hidden");
+            }
+          } else {
+            if (statusPill) {
+              statusPill.textContent = "متاح ويعمل";
+              statusPill.className =
+                "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            }
+            if (maintBanner) maintBanner.classList.add("hidden");
+          }
+
+          renderApkButton("arm64Btn", cfg.apk_url_arm64, true);
+          renderApkButton("arm32Btn", cfg.apk_url_arm32, false);
+
+          const contactUrl = sanitizeHttpUrl(cfg.developer_contact_url) || "https://t.me/L55056";
+          const supportBtn = document.getElementById("supportContactBtn");
+          const summaryContactLink = document.getElementById("summaryContactLink");
+          if (supportBtn) supportBtn.href = contactUrl;
+          if (summaryContactLink) {
+            summaryContactLink.href = contactUrl;
+            const handleMatch = contactUrl.match(/t\.me\/([A-Za-z0-9_]+)/i);
+            summaryContactLink.textContent = handleMatch ? "@" + handleMatch[1] : "تواصل مباشر";
+          }
+
+          const annSec = document.getElementById("announcementsSection");
+          const annList = document.getElementById("announcementsList");
+          if (annSec && annList && Array.isArray(cfg.inbox_messages) && cfg.inbox_messages.length > 0) {
+            annList.innerHTML = cfg.inbox_messages
+              .slice(0, 4)
+              .map((m) => {
+                const action = sanitizeHttpUrl(m.action_url);
+                return `
+                  <article class="rounded-2xl bg-[#0B1120] border border-slate-800 p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="text-sm font-bold text-white">${escHtml(m.title)}</h3>
+                      ${m.date ? `<span dir="ltr" class="font-mono-tabular text-[11px] text-slate-400 shrink-0">${escHtml(m.date)}</span>` : ""}
+                    </div>
+                    ${m.body ? `<p class="text-xs text-slate-300 leading-relaxed">${escHtml(m.body)}</p>` : ""}
+                    ${
+                      action
+                        ? `<a href="${escHtml(action)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:underline pt-1">فتح الرابط</a>`
+                        : ""
+                    }
+                  </article>
+                `;
+              })
+              .join("");
+            annSec.classList.remove("hidden");
+          }
+        }
+
+        const fallback = {
+          app_enabled: true,
+          latest_version: "1.4.0",
+          update_message: "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
+          apk_url_arm64: "",
+          apk_url_arm32: "",
+          developer_contact_url: "https://t.me/L55056",
+          inbox_messages: [],
+        };
+
+        fetch(RAW_CONTROL_URL + "?t=" + Date.now(), { cache: "no-store" })
+          .then((r) => {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then((data) => applyControlData(data || fallback))
+          .catch(() => applyControlData(fallback));
+      })();
+    </script>
+  </body>
+</html>

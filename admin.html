@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>لوحة إدارة Adnan Video — التحكم الشخصي</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#060913" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Cairo", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Cairo", system-ui, -apple-system, sans-serif;
+        background-color: #060913;
+      }
+      .font-mono-tabular {
+        font-family: "JetBrains Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body class="bg-[#060913] text-slate-100 antialiased min-h-screen selection:bg-indigo-500/30">
+    <!-- ==================== PIN LOCK / AUTH SCREEN ==================== -->
+    <div id="lockScreen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-3xl bg-[#0B1120] border border-slate-800 p-6 shadow-2xl space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[2px] shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#0B1120] flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-white">لوحة تحكم Adnan Video</h1>
+            <p class="text-xs text-slate-400">إدارة <span dir="ltr" class="font-mono-tabular text-cyan-400">public/control.json</span> عبر GitHub</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200/90 leading-relaxed">
+          <strong class="block text-amber-300 mb-0.5">تنبيه أمني:</strong>
+          رمز PIN المحلي هو قفل راحة على متصفح هاتفك فقط (يُحفظ كـ SHA-256 في <span dir="ltr" class="font-mono">localStorage</span>). أما رمز GitHub PAT فيُحفظ حصراً في <span dir="ltr" class="font-mono">sessionStorage</span> للجلسة الحالية فقط ويُمسح فور تسجيل الخروج.
+        </div>
+
+        <form id="authForm" class="space-y-4">
+          <div>
+            <label for="pinInput" id="pinLabel" class="block text-xs font-bold text-slate-200 mb-1.5">
+              أدخل رمز القفل المحلي (PIN)
+            </label>
+            <input
+              id="pinInput"
+              type="password"
+              inputmode="numeric"
+              minlength="4"
+              maxlength="12"
+              required
+              autocomplete="off"
+              placeholder="مثال: 4 إلى 8 أرقام"
+              dir="ltr"
+              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div id="pinConfirmWrap" class="hidden">
+            <label for="pinConfirmInput" class="block text-xs font-bold text-slate-200 mb-1.5">
+              تأكيد رمز القفل الجديد (PIN)
+            </label>
+            <input
+              id="pinConfirmInput"
+              type="password"
+              inputmode="numeric"
+              minlength="4"
+              maxlength="12"
+              autocomplete="off"
+              placeholder="أعد كتابة الرمز للتأكيد"
+              dir="ltr"
+              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="patInput" class="text-xs font-bold text-slate-200">
+                GitHub Fine-Grained PAT (للنشر المباشر)
+              </label>
+              <span class="text-[11px] text-slate-400">Contents: Read &amp; Write</span>
+            </div>
+            <input
+              id="patInput"
+              type="password"
+              autocomplete="off"
+              placeholder="github_pat_... (اتركه فارغاً للمعاينة فقط)"
+              dir="ltr"
+              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <p id="authError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
+
+          <button
+            type="submit"
+            class="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition cursor-pointer"
+          >
+            فتح لوحة التحكم
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN ADMIN WORKSPACE ==================== -->
+    <div id="adminApp" class="hidden min-h-screen flex flex-col pb-36">
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-30 bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onclick="openDrawer()"
+              aria-label="فتح القائمة"
+              class="min-h-[42px] min-w-[42px] rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:border-indigo-500 flex items-center justify-center cursor-pointer shrink-0"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm sm:text-base font-extrabold text-white truncate">Adnan Video Admin</span>
+                <span id="dirtyBadge" class="hidden px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold shrink-0">
+                  تعديلات غير منشورة
+                </span>
+              </div>
+              <p id="headerModeSub" class="text-[11px] text-slate-400 truncate">متصل بالمستودع</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="fetchControlFromSource(true)"
+              title="تحديث البيانات"
+              class="min-h-[40px] px-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:border-indigo-500 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M8 16H3v5" />
+              </svg>
+              <span class="hidden sm:inline">تحديث</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="logoutAdmin()"
+              title="تسجيل الخروج"
+              class="min-h-[40px] px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 hover:bg-rose-500/20 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" x2="9" y1="12" y2="12" />
+              </svg>
+              <span class="hidden sm:inline">خروج</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Section Container -->
+      <main id="sectionRoot" class="max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4"></main>
+
+      <!-- Sticky Publish Footer Bar -->
+      <div class="fixed bottom-16 left-0 right-0 z-20 px-3 sm:px-5 pb-2 pointer-events-none">
+        <div class="max-w-3xl mx-auto pointer-events-auto rounded-2xl bg-[#0B1120]/95 backdrop-blur-md border border-slate-700/90 p-2.5 shadow-2xl flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openPublishModal(false)"
+            class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+          >
+            <span>معاينة التغييرات</span>
+          </button>
+          <button
+            type="button"
+            onclick="openPublishModal(true)"
+            class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition cursor-pointer"
+          >
+            <span>حفظ ونشر التغييرات</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#080D1A]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 items-center">
+        <button type="button" data-nav="overview" onclick="switchTab('overview')" class="nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" data-nav="messages" onclick="switchTab('messages')" class="nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>الرسائل</span>
+        </button>
+        <button type="button" data-nav="updates" onclick="switchTab('updates')" class="nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>التحديثات</span>
+        </button>
+        <button type="button" data-nav="control" onclick="switchTab('control')" class="nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>التحكم</span>
+        </button>
+        <button type="button" data-nav="more" onclick="openDrawer()" class="nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          <span>المزيد</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== SLIDE DRAWER MENU ==================== -->
+    <div id="drawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs" onclick="closeDrawer()">
+      <aside onclick="event.stopPropagation()" class="w-72 max-w-[85vw] h-full bg-[#0B1120] border-l border-slate-800 p-4 flex flex-col justify-between shadow-2xl">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Adnan Video</h2>
+              <p class="text-[11px] text-cyan-400 font-semibold">لوحة الإدارة الشخصية</p>
+            </div>
+            <button type="button" onclick="closeDrawer()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <button type="button" onclick="switchTab('overview'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🏠 <span>الرئيسية</span></button>
+            <button type="button" onclick="switchTab('messages'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🔔 <span>الرسائل والإعلانات</span></button>
+            <button type="button" onclick="switchTab('updates'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">⬇️ <span>إدارة التحديثات</span></button>
+            <button type="button" onclick="switchTab('control'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🎛️ <span>التحكم بالتطبيق والروابط</span></button>
+            <button type="button" onclick="switchTab('devices'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">📱 <span>إدارة الأجهزة</span></button>
+            <button type="button" onclick="switchTab('settings'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🗂️ <span>السجل والإعدادات والمشروع</span></button>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-800 pt-3">
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center justify-center">
+            🌐 فتح الموقع الرسمي (index.html)
+          </a>
+          <button type="button" onclick="logoutAdmin()" class="w-full min-h-[42px] px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 cursor-pointer">
+            🔒 تسجيل الخروج ومسح التوكن
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== MODAL OVERLAY (Messages / Preview / Publish Diff / Confirm) ==================== -->
+    <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal()">
+      <div id="modalCard" onclick="event.stopPropagation()" class="w-full sm:max-w-lg max-h-[88dvh] bg-[#0B1120] border border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-indigo-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl text-center max-w-[90vw]"></div>
+
+    <script>
+      (function () {
+        const REPO_OWNER = "Adnan20262027";
+        const REPO_NAME = "adnan-video";
+        const FILE_PATH = "public/control.json";
+        const BRANCH = "main";
+        const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
+        const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${FILE_PATH}`;
+        const REPO_ZIP_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/archive/refs/heads/${BRANCH}.zip`;
+
+        const PIN_STORAGE_KEY = "adnan_admin_pin_hash_v1";
+        const PAT_SESSION_KEY = "adnan_admin_gh_pat";
+        const HISTORY_STORAGE_KEY = "adnan_control_history_v1";
+
+        const DEFAULT_CONTROL = {
+          app_enabled: true,
+          maintenance_message: "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
+          blocked_countries: [],
+          country_block_message: "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
+          latest_version: "1.4.0",
+          force_update: false,
+          update_message: "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
+          apk_url_arm64: "",
+          apk_url_arm32: "",
+          inbox_messages: [
+            {
+              id: "msg_01",
+              title: "أهلاً بكم في Adnan Video",
+              body: "استمتع بتحميل سريع ومشاهدة مريحة عبر المشغّل العائم. انضم لقناتنا الرسمية لمتابعة التحديثات، أو راسلنا لأي استفسار أو اقتراح.",
+              date: "2026-12-09",
+              action_url: "https://t.me/adnan_downloader",
+            },
+          ],
+          performance: {
+            parallel_download_enabled: true,
+            max_concurrent_downloads: 2,
+          },
+          developer_contact_url: "https://t.me/L55056",
+          custom_ad: {
+            enabled: false,
+            image_url: "",
+            target_url: "",
+            title: "",
+          },
+          developer_device_ids: ["a506fd3ebf030a04"],
+          banned_device_ids: [],
+        };
+
+        let state = {
+          activeTab: "overview",
+          pat: sessionStorage.getItem(PAT_SESSION_KEY) || "",
+          sha: "",
+          sourceMode: "offline",
+          lastTimestamp: "لم يتم الجلب بعد",
+          published: cloneJson(DEFAULT_CONTROL),
+          draft: cloneJson(DEFAULT_CONTROL),
+        };
+
+        function cloneJson(v) {
+          return JSON.parse(JSON.stringify(v));
+        }
+
+        function esc(str) {
+          return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function sanitizeHttpUrl(raw) {
+          if (!raw || typeof raw !== "string") return "";
+          const trimmed = raw.trim();
+          if (!trimmed) return "";
+          try {
+            const u = new URL(trimmed);
+            if (u.protocol === "https:" || u.protocol === "http:") return u.toString();
+          } catch {}
+          return "";
+        }
+
+        function normalizeControl(raw) {
+          const src = raw && typeof raw === "object" ? raw : {};
+          const d = DEFAULT_CONTROL;
+          return {
+            app_enabled: typeof src.app_enabled === "boolean" ? src.app_enabled : d.app_enabled,
+            maintenance_message:
+              typeof src.maintenance_message === "string" && src.maintenance_message.trim()
+                ? src.maintenance_message.trim()
+                : d.maintenance_message,
+            blocked_countries: Array.isArray(src.blocked_countries)
+              ? Array.from(
+                  new Set(
+                    src.blocked_countries
+                      .map((c) => String(c || "").trim().toUpperCase())
+                      .filter((c) => /^[A-Z]{2}$/.test(c))
+                  )
+                )
+              : [],
+            country_block_message:
+              typeof src.country_block_message === "string" && src.country_block_message.trim()
+                ? src.country_block_message.trim()
+                : d.country_block_message,
+            latest_version:
+              typeof src.latest_version === "string" && src.latest_version.trim()
+                ? src.latest_version.trim()
+                : d.latest_version,
+            force_update: Boolean(src.force_update),
+            update_message:
+              typeof src.update_message === "string" && src.update_message.trim()
+                ? src.update_message.trim()
+                : d.update_message,
+            apk_url_arm64: typeof src.apk_url_arm64 === "string" ? src.apk_url_arm64.trim() : "",
+            apk_url_arm32: typeof src.apk_url_arm32 === "string" ? src.apk_url_arm32.trim() : "",
+            inbox_messages: Array.isArray(src.inbox_messages)
+              ? src.inbox_messages.map((m, idx) => ({
+                  id: String((m && m.id) || `msg_${idx + 1}`).trim(),
+                  title: String((m && m.title) || "").trim(),
+                  body: String((m && m.body) || "").trim(),
+                  date: String((m && m.date) || "").trim(),
+                  action_url: String((m && m.action_url) || "").trim(),
+                }))
+              : cloneJson(d.inbox_messages),
+            performance: {
+              parallel_download_enabled:
+                typeof src.performance?.parallel_download_enabled === "boolean"
+                  ? src.performance.parallel_download_enabled
+                  : true,
+              max_concurrent_downloads:
+                Number.isFinite(Number(src.performance?.max_concurrent_downloads)) &&
+                Number(src.performance?.max_concurrent_downloads) > 0
+                  ? Math.min(8, Math.max(1, Math.round(Number(src.performance.max_concurrent_downloads))))
+                  : 2,
+            },
+            developer_contact_url:
+              typeof src.developer_contact_url === "string" && src.developer_contact_url.trim()
+                ? src.developer_contact_url.trim()
+                : d.developer_contact_url,
+            custom_ad: {
+              enabled: Boolean(src.custom_ad?.enabled),
+              image_url: typeof src.custom_ad?.image_url === "string" ? src.custom_ad.image_url.trim() : "",
+              target_url: typeof src.custom_ad?.target_url === "string" ? src.custom_ad.target_url.trim() : "",
+              title: typeof src.custom_ad?.title === "string" ? src.custom_ad.title.trim() : "",
+            },
+            developer_device_ids: Array.isArray(src.developer_device_ids)
+              ? Array.from(new Set(src.developer_device_ids.map((x) => String(x || "").trim()).filter(Boolean)))
+              : [],
+            banned_device_ids: Array.isArray(src.banned_device_ids)
+              ? Array.from(new Set(src.banned_device_ids.map((x) => String(x || "").trim()).filter(Boolean)))
+              : [],
+          };
+        }
+
+        function utf8ToBase64(str) {
+          const bytes = new TextEncoder().encode(str);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+          const clean = String(b64 || "").replace(/\s+/g, "");
+          const bin = atob(clean);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+
+        async function hashPin(pin) {
+          const text = "adnan_pin_salt_v1::" + pin;
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          }
+          // Fallback deterministic hash if opened via file:// without subtle crypto
+          let h = 2166136261;
+          for (let i = 0; i < text.length; i++) {
+            h ^= text.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return "fnv_" + (h >>> 0).toString(16);
+        }
+
+        let toastTimer = null;
+        function showToast(msg, isError) {
+          const box = document.getElementById("toastBox");
+          if (!box) return;
+          box.textContent = msg;
+          box.className =
+            "fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl text-center max-w-[90vw] " +
+            (isError
+              ? "bg-rose-950 border border-rose-500/60 text-rose-100"
+              : "bg-slate-900 border border-indigo-500/50 text-white");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+        }
+
+        function isDirty() {
+          return JSON.stringify(normalizeControl(state.draft)) !== JSON.stringify(normalizeControl(state.published));
+        }
+
+        function updateHeaderBadges() {
+          const dirty = document.getElementById("dirtyBadge");
+          const sub = document.getElementById("headerModeSub");
+          if (dirty) dirty.classList.toggle("hidden", !isDirty());
+          if (sub) {
+            sub.textContent = state.pat
+              ? `متصل بـ GitHub API · آخر مزامنة: ${state.lastTimestamp}`
+              : `وضع المعاينة (قراءة فقط) · ${state.lastTimestamp}`;
+          }
+          document.querySelectorAll(".nav-btn").forEach((btn) => {
+            const target = btn.getAttribute("data-nav");
+            const active =
+              target === state.activeTab ||
+              (target === "more" && (state.activeTab === "devices" || state.activeTab === "settings"));
+            btn.className =
+              "nav-btn h-full flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer " +
+              (active ? "text-cyan-400" : "text-slate-400 hover:text-slate-200");
+          });
+        }
+
+        function getHistory() {
+          try {
+            const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function pushHistorySnapshot(label, cfg) {
+          const list = getHistory();
+          list.unshift({
+            id: "snap_" + Date.now(),
+            at: new Date().toLocaleString("ar-EG"),
+            label,
+            version: cfg.latest_version,
+            data: cloneJson(cfg),
+          });
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+        }
+
+        // ==================== AUTH & LOCK SCREEN ====================
+        function initAuthUi() {
+          const hasPin = Boolean(localStorage.getItem(PIN_STORAGE_KEY));
+          const pinLabel = document.getElementById("pinLabel");
+          const confirmWrap = document.getElementById("pinConfirmWrap");
+          const patInput = document.getElementById("patInput");
+          if (pinLabel) {
+            pinLabel.textContent = hasPin
+              ? "أدخل رمز القفل المحلي (PIN)"
+              : "إعداد أولي: أنشئ رمز قفل محلي (PIN)";
+          }
+          if (confirmWrap) confirmWrap.classList.toggle("hidden", hasPin);
+          if (patInput && state.pat) patInput.value = state.pat;
+        }
+
+        document.getElementById("authForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const errBox = document.getElementById("authError");
+          errBox.classList.add("hidden");
+
+          const pin = (document.getElementById("pinInput").value || "").trim();
+          const confirmPin = (document.getElementById("pinConfirmInput").value || "").trim();
+          const pat = (document.getElementById("patInput").value || "").trim();
+          const existingHash = localStorage.getItem(PIN_STORAGE_KEY);
+
+          if (pin.length < 4) {
+            errBox.textContent = "يجب أن يكون رمز القفل 4 أحرف/أرقام على الأقل.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+
+          const hashed = await hashPin(pin);
+          if (!existingHash) {
+            if (pin !== confirmPin) {
+              errBox.textContent = "رمزا القفل غير متطابقين.";
+              errBox.classList.remove("hidden");
+              return;
+            }
+            localStorage.setItem(PIN_STORAGE_KEY, hashed);
+          } else if (hashed !== existingHash) {
+            errBox.textContent = "رمز القفل (PIN) غير صحيح.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+
+          if (pat) {
+            sessionStorage.setItem(PAT_SESSION_KEY, pat);
+            state.pat = pat;
+          } else {
+            sessionStorage.removeItem(PAT_SESSION_KEY);
+            state.pat = "";
+          }
+
+          document.getElementById("lockScreen").classList.add("hidden");
+          document.getElementById("adminApp").classList.remove("hidden");
+          await fetchControlFromSource(false);
+          render();
+        });
+
+        window.logoutAdmin = function () {
+          sessionStorage.removeItem(PAT_SESSION_KEY);
+          state.pat = "";
+          state.sha = "";
+          closeDrawer();
+          closeModal();
+          document.getElementById("pinInput").value = "";
+          document.getElementById("patInput").value = "";
+          document.getElementById("adminApp").classList.add("hidden");
+          document.getElementById("lockScreen").classList.remove("hidden");
+          initAuthUi();
+          showToast("تم تسجيل الخروج ومسح التوكن من الجلسة.");
+        };
+
+        // ==================== GITHUB READ & WRITE ====================
+        window.fetchControlFromSource = async function (showMessage) {
+          try {
+            let parsed = null;
+            if (state.pat) {
+              const res = await fetch(`${API_URL}?ref=${BRANCH}&t=${Date.now()}`, {
+                cache: "no-store",
+                headers: {
+                  Authorization: `Bearer ${state.pat}`,
+                  Accept: "application/vnd.github+json",
+                },
+              });
+              if (!res.ok) {
+                const errJson = await res.json().catch(() => ({}));
+                throw new Error(errJson.message || `GitHub HTTP ${res.status}`);
+              }
+              const payload = await res.json();
+              state.sha = payload.sha || "";
+              state.sourceMode = "github-api";
+              parsed = JSON.parse(base64ToUtf8(payload.content));
+            } else {
+              const res = await fetch(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              state.sourceMode = "raw-readonly";
+              parsed = await res.json();
+            }
+
+            const norm = normalizeControl(parsed);
+            state.published = cloneJson(norm);
+            state.draft = cloneJson(norm);
+            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            if (showMessage) showToast("تم جلب أحدث إعدادات control.json بنجاح.");
+          } catch (err) {
+            state.lastTimestamp = "تعذر الاتصال — نسخة افتراضية";
+            showToast("تعذر القراءة من GitHub: " + (err && err.message ? err.message : "خطأ شبكة"), true);
+          }
+          render();
+        };
+
+        function validateDraft(cfg) {
+          const errors = [];
+          if (!cfg.latest_version || !/^\d+\.\d+(\.\d+)?/.test(cfg.latest_version.trim())) {
+            errors.push("رقم أحدث إصدار غير صالح (مثال: 1.4.0).");
+          }
+          const urlChecks = [
+            ["رابط APK ARM64", cfg.apk_url_arm64],
+            ["رابط APK ARM32", cfg.apk_url_arm32],
+            ["رابط تواصل المطور", cfg.developer_contact_url],
+            ["رابط صورة الإعلان المخصص", cfg.custom_ad.image_url],
+            ["رابط وجهة الإعلان المخصص", cfg.custom_ad.target_url],
+          ];
+          for (const [label, val] of urlChecks) {
+            if (val && !sanitizeHttpUrl(val)) {
+              errors.push(`${label} يجب أن يبدأ بـ https:// أو http:// بشكل صحيح.`);
+            }
+          }
+          cfg.inbox_messages.forEach((m, idx) => {
+            if (!m.id || !m.id.trim()) errors.push(`الرسالة رقم ${idx + 1} تحتاج معرّفاً (id).`);
+            if (!m.title || !m.title.trim()) errors.push(`الرسالة (${m.id || idx + 1}) تحتاج عنواناً.`);
+            if (m.action_url && !sanitizeHttpUrl(m.action_url)) {
+              errors.push(`رابط الرسالة (${m.title || m.id}) غير صالح.`);
+            }
+          });
+          return errors;
+        }
+
+        function buildHumanDiff(oldCfg, newCfg) {
+          const diffs = [];
+          if (oldCfg.app_enabled !== newCfg.app_enabled) {
+            diffs.push(`حالة التطبيق: ${newCfg.app_enabled ? "تشغيل (متاح)" : "إيقاف (وضع الصيانة)"}`);
+          }
+          if (oldCfg.maintenance_message !== newCfg.maintenance_message) {
+            diffs.push("تعديل رسالة الصيانة");
+          }
+          if (oldCfg.latest_version !== newCfg.latest_version) {
+            diffs.push(`أحدث إصدار: ${oldCfg.latest_version} ← ${newCfg.latest_version}`);
+          }
+          if (oldCfg.force_update !== newCfg.force_update) {
+            diffs.push(`التحديث الإجباري: ${newCfg.force_update ? "مفعّل" : "معطّل"}`);
+          }
+          if (oldCfg.apk_url_arm64 !== newCfg.apk_url_arm64) diffs.push("تغيير رابط APK ARM64");
+          if (oldCfg.apk_url_arm32 !== newCfg.apk_url_arm32) diffs.push("تغيير رابط APK ARM32");
+          if (oldCfg.update_message !== newCfg.update_message) diffs.push("تعديل رسالة التحديث");
+          if (JSON.stringify(oldCfg.inbox_messages) !== JSON.stringify(newCfg.inbox_messages)) {
+            diffs.push(`الرسائل والإعلانات (${oldCfg.inbox_messages.length} ← ${newCfg.inbox_messages.length})`);
+          }
+          if (oldCfg.developer_contact_url !== newCfg.developer_contact_url) {
+            diffs.push(`رابط التواصل: ${newCfg.developer_contact_url}`);
+          }
+          if (JSON.stringify(oldCfg.blocked_countries) !== JSON.stringify(newCfg.blocked_countries)) {
+            diffs.push(`الدول المحظورة: [${newCfg.blocked_countries.join(", ") || "لا يوجد"}]`);
+          }
+          if (oldCfg.country_block_message !== newCfg.country_block_message) {
+            diffs.push("تعديل رسالة حظر الدول");
+          }
+          if (JSON.stringify(oldCfg.performance) !== JSON.stringify(newCfg.performance)) {
+            diffs.push("تعديل إعدادات الأداء (التحميل المتوازي / المهام المتزامنة)");
+          }
+          if (JSON.stringify(oldCfg.custom_ad) !== JSON.stringify(newCfg.custom_ad)) {
+            diffs.push("تعديل البانر الإعلاني المخصص");
+          }
+          if (JSON.stringify(oldCfg.banned_device_ids) !== JSON.stringify(newCfg.banned_device_ids)) {
+            diffs.push(`الأجهزة المحظورة (${oldCfg.banned_device_ids.length} ← ${newCfg.banned_device_ids.length})`);
+          }
+          if (JSON.stringify(oldCfg.developer_device_ids) !== JSON.stringify(newCfg.developer_device_ids)) {
+            diffs.push(`أجهزة المطور المعفاة (${oldCfg.developer_device_ids.length} ← ${newCfg.developer_device_ids.length})`);
+          }
+          return diffs;
+        }
+
+        async function commitDraftToGitHub(commitMsg) {
+          const clean = normalizeControl(state.draft);
+          const errors = validateDraft(clean);
+          if (errors.length > 0) {
+            showToast(errors[0], true);
+            return;
+          }
+          if (!state.pat) {
+            showToast("يجب إدخال GitHub PAT للنشر الفعلي.", true);
+            return;
+          }
+
+          const btn = document.getElementById("confirmPublishBtn");
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "جارٍ النشر إلى GitHub...";
+          }
+
+          try {
+            if (!state.sha) {
+              const checkRes = await fetch(`${API_URL}?ref=${BRANCH}&t=${Date.now()}`, {
+                cache: "no-store",
+                headers: {
+                  Authorization: `Bearer ${state.pat}`,
+                  Accept: "application/vnd.github+json",
+                },
+              });
+              if (checkRes.ok) {
+                const j = await checkRes.json();
+                state.sha = j.sha || "";
+              }
+            }
+
+            pushHistorySnapshot("قبل النشر", state.published);
+
+            const pretty = JSON.stringify(clean, null, 2) + "\n";
+            const putRes = await fetch(API_URL, {
+              method: "PUT",
+              headers: {
+                Authorization: `Bearer ${state.pat}`,
+                Accept: "application/vnd.github+json",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                message: (commitMsg || "").trim() || "Update control.json via Adnan Video Admin",
+                content: utf8ToBase64(pretty),
+                sha: state.sha,
+                branch: BRANCH,
+              }),
+            });
+
+            const resJson = await putRes.json().catch(() => ({}));
+            if (!putRes.ok) {
+              if (putRes.status === 409) {
+                throw new Error("تعارض في النسخة (409): تم تعديل الملف من مكان آخر، اضغط تحديث البيانات أولاً.");
+              }
+              throw new Error(resJson.message || `GitHub HTTP ${putRes.status}`);
+            }
+
+            state.sha = (resJson.content && resJson.content.sha) || "";
+            state.published = cloneJson(clean);
+            state.draft = cloneJson(clean);
+            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            closeModal();
+            render();
+            showToast("تم حفظ ونشر التغييرات إلى GitHub بنجاح!");
+          } catch (err) {
+            showToast("فشل النشر: " + (err && err.message ? err.message : "خطأ غير معروف"), true);
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = "تأكيد ونشر التغييرات";
+            }
+          }
+        }
+
+        // ==================== UI ACTIONS ====================
+        window.switchTab = function (tab) {
+          state.activeTab = tab;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.openDrawer = function () {
+          document.getElementById("drawerBackdrop").classList.remove("hidden");
+        };
+
+        window.closeDrawer = function () {
+          document.getElementById("drawerBackdrop").classList.add("hidden");
+        };
+
+        window.closeModal = function () {
+          document.getElementById("modalBackdrop").classList.add("hidden");
+        };
+
+        function openModalHtml(html) {
+          const card = document.getElementById("modalCard");
+          card.innerHTML = html;
+          document.getElementById("modalBackdrop").classList.remove("hidden");
+        }
+
+        window.openConfirmModal = function (title, body, onConfirmLabel, onConfirmFn) {
+          openModalHtml(`
+            <div class="p-5 space-y-4">
+              <h3 class="text-base font-extrabold text-white">${esc(title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${esc(body)}</p>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="modalConfirmActionBtn" class="flex-1 min-h-[44px] px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold cursor-pointer">${esc(onConfirmLabel)}</button>
+                <button type="button" onclick="closeModal()" class="min-h-[44px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold cursor-pointer">إلغاء</button>
+              </div>
+            </div>
+          `);
+          document.getElementById("modalConfirmActionBtn").onclick = function () {
+            closeModal();
+            onConfirmFn();
+          };
+        };
+
+        window.openPublishModal = function (canCommit) {
+          const clean = normalizeControl(state.draft);
+          const errors = validateDraft(clean);
+          const diffs = buildHumanDiff(state.published, clean);
+          const pretty = JSON.stringify(clean, null, 2);
+
+          openModalHtml(`
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">${canCommit ? "مراجعة ونشر التغييرات" : "معاينة التغييرات"}</h3>
+              <button type="button" onclick="closeModal()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4">
+              ${
+                errors.length > 0
+                  ? `<div class="rounded-2xl bg-rose-500/15 border border-rose-500/40 p-3.5 space-y-1 text-xs text-rose-200">
+                      <strong class="block text-rose-300">يرجى تصحيح الأخطاء التالية قبل النشر:</strong>
+                      ${errors.map((er) => `<div>• ${esc(er)}</div>`).join("")}
+                    </div>`
+                  : ""
+              }
+
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-slate-300">ملخص التعديلات (${diffs.length}):</p>
+                ${
+                  diffs.length === 0
+                    ? `<p class="text-xs text-slate-400 bg-slate-900 rounded-xl p-3">لا توجد تغييرات مقارنة بالنسخة المنشورة حالياً.</p>`
+                    : `<ul class="space-y-1.5 text-xs text-cyan-200 bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-3">
+                        ${diffs.map((d) => `<li>• ${esc(d)}</li>`).join("")}
+                      </ul>`
+                }
+              </div>
+
+              ${
+                canCommit && errors.length === 0
+                  ? `<div>
+                      <label class="block text-xs font-bold text-slate-300 mb-1.5">رسالة الحفظ (Commit Message)</label>
+                      <input id="commitMsgInput" type="text" value="Update control.json via Adnan Video Admin" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                    </div>`
+                  : ""
+              }
+
+              <details class="rounded-2xl bg-[#060913] border border-slate-800 p-3">
+                <summary class="text-xs font-bold text-slate-400 cursor-pointer">عرض ملف JSON الكامل</summary>
+                <pre dir="ltr" class="mt-2 text-[11px] font-mono-tabular text-emerald-300 overflow-x-auto leading-relaxed">${esc(pretty)}</pre>
+              </details>
+            </div>
+            <div class="p-4 border-t border-slate-800 flex items-center gap-2">
+              ${
+                canCommit && errors.length === 0
+                  ? state.pat
+                    ? `<button type="button" id="confirmPublishBtn" class="flex-1 min-h-[46px] px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-extrabold cursor-pointer">تأكيد ونشر التغييرات</button>`
+                    : `<span class="flex-1 text-center text-xs font-bold text-amber-300 py-2">وضع المعاينة فقط — أدخل GitHub PAT من الإعدادات للنشر</span>`
+                  : ""
+              }
+              <button type="button" onclick="closeModal()" class="min-h-[46px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">إغلاق</button>
+            </div>
+          `);
+
+          const pubBtn = document.getElementById("confirmPublishBtn");
+          if (pubBtn) {
+            pubBtn.onclick = function () {
+              const msgVal = document.getElementById("commitMsgInput")?.value;
+              commitDraftToGitHub(msgVal);
+            };
+          }
+        };
+
+        window.openUpdatePreviewModal = function () {
+          const d = state.draft;
+          const hasAnyApk = Boolean(sanitizeHttpUrl(d.apk_url_arm64) || sanitizeHttpUrl(d.apk_url_arm32));
+          openModalHtml(`
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">معاينة نافذة التحديث داخل التطبيق</h3>
+              <button type="button" onclick="closeModal()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+              ${
+                !hasAnyApk
+                  ? `<div class="rounded-2xl bg-amber-500/15 border border-amber-500/35 p-3 text-xs text-amber-200">
+                      ملاحظة من الكود: لن تظهر هذه النافذة للمستخدم فعلياً طالما حقلا <span dir="ltr" class="font-mono">apk_url_arm64</span> و <span dir="ltr" class="font-mono">apk_url_arm32</span> فارغان.
+                    </div>`
+                  : ""
+              }
+              <div class="rounded-3xl bg-[#060913] border border-slate-700 p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-extrabold text-white">تحديث جديد متاح</span>
+                  <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-cyan-300 font-mono-tabular text-xs font-bold">v1.4.0 → v${esc(d.latest_version)}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${esc(d.update_message)}</p>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 min-h-[42px] rounded-2xl bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">تحديث وتثبيت الآن</div>
+                  ${
+                    !d.force_update
+                      ? `<div class="min-h-[42px] px-4 rounded-2xl border border-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center">لاحقاً</div>`
+                      : ""
+                  }
+                </div>
+                ${
+                  d.force_update
+                    ? `<p class="text-[11px] text-rose-400 font-semibold text-center">زر «لاحقاً» مخفي لأن التحديث الإجباري مفعّل</p>`
+                    : ""
+                }
+              </div>
+              <button type="button" onclick="closeModal()" class="w-full min-h-[44px] rounded-2xl bg-slate-800 text-white text-xs font-bold cursor-pointer">إغلاق المعاينة</button>
+            </div>
+          `);
+        };
+
+        window.openMessageEditor = function (editIndex) {
+          const isEdit = typeof editIndex === "number" && editIndex >= 0;
+          const existing = isEdit
+            ? state.draft.inbox_messages[editIndex]
+            : {
+                id: "msg_" + String(state.draft.inbox_messages.length + 1).padStart(2, "0"),
+                title: "",
+                body: "",
+                date: new Date().toISOString().slice(0, 10),
+                action_url: "https://t.me/adnan_downloader",
+              };
+
+          openModalHtml(`
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">${isEdit ? "تعديل الرسالة" : "إضافة رسالة جديدة"}</h3>
+              <button type="button" onclick="closeModal()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form id="msgForm" class="p-5 overflow-y-auto space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">المعرّف (id)</label>
+                  <input id="mId" type="text" required value="${esc(existing.id)}" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">التاريخ (date)</label>
+                  <input id="mDate" type="date" value="${esc(existing.date)}" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">عنوان الرسالة (title)</label>
+                <input id="mTitle" type="text" required value="${esc(existing.title)}" placeholder="أدخل عنواناً واضحاً..." class="w-full min-h-[44px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">نص الرسالة (body)</label>
+                <textarea id="mBody" rows="4" placeholder="اكتب تفاصيل الإعلان أو التحديث..." class="w-full p-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white leading-relaxed">${esc(existing.body)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">رابط الزر الاختياري (action_url)</label>
+                <input id="mUrl" type="url" value="${esc(existing.action_url || "")}" placeholder="https://t.me/adnan_downloader" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+              </div>
+              <div class="flex items-center gap-2 pt-2">
+                <button type="submit" class="flex-1 min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold cursor-pointer">
+                  ${isEdit ? "حفظ التعديل في المسودة" : "إضافة للمسودة"}
+                </button>
+                <button type="button" onclick="closeModal()" class="min-h-[46px] px-4 rounded-2xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+              </div>
+            </form>
+          `);
+
+          document.getElementById("msgForm").onsubmit = function (ev) {
+            ev.preventDefault();
+            const item = {
+              id: (document.getElementById("mId").value || "").trim(),
+              title: (document.getElementById("mTitle").value || "").trim(),
+              body: (document.getElementById("mBody").value || "").trim(),
+              date: (document.getElementById("mDate").value || "").trim(),
+              action_url: (document.getElementById("mUrl").value || "").trim(),
+            };
+            if (!item.id || !item.title) {
+              showToast("المعرّف والعنوان مطلوبان.", true);
+              return;
+            }
+            if (item.action_url && !sanitizeHttpUrl(item.action_url)) {
+              showToast("رابط الإجراء غير صالح.", true);
+              return;
+            }
+            if (isEdit) {
+              state.draft.inbox_messages[editIndex] = item;
+            } else {
+              state.draft.inbox_messages.unshift(item);
+            }
+            closeModal();
+            render();
+            showToast(isEdit ? "تم تعديل الرسالة في المسودة." : "تمت إضافة الرسالة للمسودة.");
+          };
+        };
+
+        window.deleteMessageAt = function (idx) {
+          const msg = state.draft.inbox_messages[idx];
+          openConfirmModal(
+            "تأكيد حذف الرسالة",
+            `هل تريد حذف الرسالة «${msg ? msg.title : ""}» من القائمة؟`,
+            "حذف الرسالة",
+            function () {
+              state.draft.inbox_messages.splice(idx, 1);
+              render();
+              showToast("تم حذف الرسالة من المسودة.");
+            }
+          );
+        };
+
+        // ==================== RENDER SECTIONS ====================
+        function renderOverview() {
+          const d = state.draft;
+          const hasApk64 = Boolean(sanitizeHttpUrl(d.apk_url_arm64));
+          const hasApk32 = Boolean(sanitizeHttpUrl(d.apk_url_arm32));
+          const updateActive = hasApk64 || hasApk32;
+          return `
+            <div class="space-y-4">
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">حالة التطبيق المباشرة</h2>
+                    <p class="text-xs text-slate-400">ملخص إعدادات <span dir="ltr" class="font-mono-tabular">public/control.json</span></p>
+                  </div>
+                  <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${
+                    d.app_enabled
+                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      : "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                  }">
+                    ${d.app_enabled ? "يعمل بشكل طبيعي" : "تحت الصيانة"}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                    <p class="text-[11px] text-slate-400">الإصدار الحالي</p>
+                    <p dir="ltr" class="text-base font-extrabold font-mono-tabular text-cyan-300 mt-0.5">v${esc(d.latest_version)}</p>
+                  </div>
+                  <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                    <p class="text-[11px] text-slate-400">الرسائل النشطة</p>
+                    <p class="text-base font-extrabold font-mono-tabular text-white mt-0.5">${d.inbox_messages.length}</p>
+                  </div>
+                  <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                    <p class="text-[11px] text-slate-400">أجهزة محظورة</p>
+                    <p class="text-base font-extrabold font-mono-tabular text-rose-300 mt-0.5">${d.banned_device_ids.length}</p>
+                  </div>
+                  <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                    <p class="text-[11px] text-slate-400">آخر مزامنة</p>
+                    <p class="text-xs font-bold text-slate-200 mt-1 truncate">${esc(state.lastTimestamp)}</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" onclick="state_toggleMaint()" class="min-h-[44px] px-3 rounded-2xl border text-xs font-bold cursor-pointer ${
+                    d.app_enabled
+                      ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                      : "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                  }">
+                    ${d.app_enabled ? "تفعيل وضع الصيانة" : "إيقاف الصيانة وتشغيل التطبيق"}
+                  </button>
+                  <button type="button" onclick="switchTab('messages'); openMessageEditor(-1);" class="min-h-[44px] px-3 rounded-2xl bg-indigo-600/20 border border-indigo-500/35 text-cyan-300 text-xs font-bold cursor-pointer">
+                    + إرسال رسالة للمستخدمين
+                  </button>
+                </div>
+              </div>
+
+              <!-- App Behavior Preview (Matched to remoteControl.ts) -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-white">معاينة التطبيق (محاكاة منطق <span dir="ltr" class="font-mono text-cyan-400">remoteControl.ts</span>)</h3>
+                <div class="space-y-2 text-xs">
+                  <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-slate-400">المستخدم العادي:</span>
+                    <span class="font-bold text-white">${
+                      !d.app_enabled
+                        ? "تظهر له شاشة الصيانة"
+                        : d.blocked_countries.length > 0
+                        ? `يعمل (ما عدا دول: ${esc(d.blocked_countries.join(", "))})`
+                        : "يفتح التطبيق بشكل طبيعي"
+                    }</span>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-slate-400">أجهزة المطور (${d.developer_device_ids.length}):</span>
+                    <span class="font-bold text-emerald-300">معفاة من الصيانة وحظر الدول</span>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-slate-400">إشعار التحديث:</span>
+                    <span class="font-bold ${updateActive ? "text-cyan-300" : "text-slate-400"}">${
+                      updateActive
+                        ? `نشط (${d.force_update ? "إجباري" : "اختياري"})`
+                        : "متوقف (روابط APK فارغة)"
+                    }</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderMessages() {
+          const msgs = state.draft.inbox_messages;
+          return `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-white">الرسائل والإعلانات (${msgs.length})</h2>
+                  <p class="text-xs text-slate-400">تصل مباشرة إلى صندوق الإشعارات داخل التطبيق</p>
+                </div>
+                <button type="button" onclick="openMessageEditor(-1)" class="min-h-[44px] px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">
+                  + إضافة رسالة
+                </button>
+              </div>
+
+              <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> يعرض صندوق الرسائل في التطبيق الحقول التالية فقط: (<span dir="ltr" class="font-mono text-cyan-400">id, title, body, date, action_url</span>). خيارات نوع الرسالة/الأولوية/الإخفاء المؤقت/مدة الظهور غير مدعومة في التطبيق الحالي.
+              </div>
+
+              ${
+                msgs.length === 0
+                  ? `<div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-8 text-center text-sm text-slate-400">لا توجد رسائل حالياً.</div>`
+                  : `<div class="space-y-3">
+                      ${msgs
+                        .map(
+                          (m, idx) => `
+                        <article class="rounded-2xl bg-[#0B1120] border border-slate-800 p-4 space-y-2.5">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                              <span dir="ltr" class="inline-block font-mono-tabular text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300 mb-1">${esc(m.id)}</span>
+                              <h3 class="text-sm font-extrabold text-white">${esc(m.title)}</h3>
+                            </div>
+                            ${m.date ? `<span dir="ltr" class="font-mono-tabular text-[11px] text-slate-400 shrink-0">${esc(m.date)}</span>` : ""}
+                          </div>
+                          ${m.body ? `<p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${esc(m.body)}</p>` : ""}
+                          ${m.action_url ? `<p dir="ltr" class="text-[11px] font-mono-tabular text-sky-400 truncate">${esc(m.action_url)}</p>` : ""}
+                          <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="openMessageEditor(${idx})" class="flex-1 min-h-[40px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">تعديل الرسالة</button>
+                            <button type="button" onclick="deleteMessageAt(${idx})" class="min-h-[40px] px-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-bold cursor-pointer">حذف</button>
+                          </div>
+                        </article>`
+                        )
+                        .join("")}
+                    </div>`
+              }
+            </div>
+          `;
+        }
+
+        function renderUpdates() {
+          const d = state.draft;
+          return `
+            <div class="space-y-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">إدارة التحديثات والإصدارات</h2>
+                <p class="text-xs text-slate-400">تحديث رقم الإصدار وروابط APK للمعماريّتين</p>
+              </div>
+
+              <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> حقل «أقل إصدار مسموح» (<span dir="ltr" class="font-mono">min_supported_version</span>) غير مدعوم في التطبيق الحالي. كما لا يظهر التحديث الإجباري إلا إذا كان الإصدار أحدث وتوفّر رابط APK صالح.
+              </div>
+
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#10182C] border border-slate-800">
+                  <div>
+                    <p class="text-sm font-bold text-white">التحديث الإجباري (force_update)</p>
+                    <p class="text-[11px] text-slate-400">يمنع إغلاق نافذة التحديث عند توفر رابط APK</p>
+                  </div>
+                  <button type="button" onclick="state.draft.force_update = !state.draft.force_update; render();" class="min-h-[38px] px-4 rounded-xl text-xs font-extrabold cursor-pointer ${
+                    d.force_update ? "bg-rose-600 text-white" : "bg-slate-800 text-slate-300"
+                  }">${d.force_update ? "مفعّل" : "معطّل"}</button>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رقم أحدث إصدار (latest_version)</label>
+                  <input id="inpVersion" type="text" value="${esc(d.latest_version)}" oninput="state.draft.latest_version = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="1.4.0" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رابط APK نسخة ARM64 (apk_url_arm64)</label>
+                  <input id="inpArm64" type="url" value="${esc(d.apk_url_arm64)}" oninput="state.draft.apk_url_arm64 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/.../Adnan-Video-arm64-v8a.apk" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رابط APK نسخة ARM32 (apk_url_arm32)</label>
+                  <input id="inpArm32" type="url" value="${esc(d.apk_url_arm32)}" oninput="state.draft.apk_url_arm32 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/.../Adnan-Video-armeabi-v7a.apk" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رسالة التحديث (update_message)</label>
+                  <textarea rows="3" oninput="state.draft.update_message = this.value; updateHeaderBadges();" class="w-full p-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white leading-relaxed">${esc(d.update_message)}</textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" onclick="openUpdatePreviewModal()" class="min-h-[46px] rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold cursor-pointer">معاينة التحديث</button>
+                  <button type="button" onclick="openPublishModal(true)" class="min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold cursor-pointer">نشر التحديث</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderControl() {
+          const d = state.draft;
+          return `
+            <div class="space-y-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">التحكم بالتطبيق والميزات والروابط</h2>
+                <p class="text-xs text-slate-400">الصيانة، حظر الدول، الميزات المدعومة عن بُعد، وروابط التواصل</p>
+              </div>
+
+              <!-- Maintenance -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-white">وضع الصيانة (app_enabled)</h3>
+                    <p class="text-[11px] text-slate-400">عند الإيقاف تظهر شاشة الصيانة لغير أجهزة المطور</p>
+                  </div>
+                  <button type="button" onclick="state_toggleMaint()" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold cursor-pointer ${
+                    d.app_enabled ? "bg-emerald-600 text-white" : "bg-amber-600 text-white"
+                  }">${d.app_enabled ? "التطبيق يعمل" : "وضع الصيانة نشط"}</button>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رسالة الصيانة (maintenance_message)</label>
+                  <textarea rows="2" oninput="state.draft.maintenance_message = this.value; updateHeaderBadges();" class="w-full p-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white">${esc(d.maintenance_message)}</textarea>
+                </div>
+              </div>
+
+              <!-- Country Block -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-white">حظر الدول (blocked_countries)</h3>
+                <div class="flex items-center gap-2">
+                  <input id="inpCountry" type="text" maxlength="2" dir="ltr" placeholder="مثال: US أو EG" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular uppercase" />
+                  <button type="button" onclick="addCountryCode()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">إضافة رمز</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${
+                    d.blocked_countries.length === 0
+                      ? `<span class="text-xs text-slate-400">لا توجد دول محظورة</span>`
+                      : d.blocked_countries
+                          .map(
+                            (c, i) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs font-mono-tabular font-bold">${esc(c)} <button type="button" onclick="state.draft.blocked_countries.splice(${i}, 1); render();" class="text-rose-400 hover:text-white cursor-pointer">✕</button></span>`
+                          )
+                          .join("")
+                  }
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رسالة حظر الدولة (country_block_message)</label>
+                  <input type="text" value="${esc(d.country_block_message)}" oninput="state.draft.country_block_message = this.value; updateHeaderBadges();" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white" />
+                </div>
+              </div>
+
+              <!-- Supported Remote Features -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-white">الميزات المدعومة عن بُعد</h3>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#10182C] border border-slate-800">
+                  <div>
+                    <p class="text-xs sm:text-sm font-bold text-white">التحميل المتوازي من الكاش</p>
+                    <p dir="ltr" class="text-[11px] font-mono-tabular text-slate-400">performance.parallel_download_enabled</p>
+                  </div>
+                  <button type="button" onclick="state.draft.performance.parallel_download_enabled = !state.draft.performance.parallel_download_enabled; render();" class="min-h-[38px] px-3.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                    d.performance.parallel_download_enabled ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-300"
+                  }">${d.performance.parallel_download_enabled ? "مفعّل" : "معطّل"}</button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#10182C] border border-slate-800">
+                  <div>
+                    <p class="text-xs sm:text-sm font-bold text-white">أقصى مهام متزامنة</p>
+                    <p dir="ltr" class="text-[11px] font-mono-tabular text-slate-400">performance.max_concurrent_downloads</p>
+                  </div>
+                  <input type="number" min="1" max="8" value="${d.performance.max_concurrent_downloads}" onchange="state.draft.performance.max_concurrent_downloads = Math.min(8, Math.max(1, Number(this.value)||2)); updateHeaderBadges();" dir="ltr" class="w-20 min-h-[38px] px-2 rounded-xl bg-[#060913] border border-slate-700 text-center text-sm font-bold text-white font-mono-tabular" />
+                </div>
+
+                <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs sm:text-sm font-bold text-white">البانر / الإعلان المخصص في الرئيسية</p>
+                      <p dir="ltr" class="text-[11px] font-mono-tabular text-slate-400">custom_ad</p>
+                    </div>
+                    <button type="button" onclick="state.draft.custom_ad.enabled = !state.draft.custom_ad.enabled; render();" class="min-h-[36px] px-3.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                      d.custom_ad.enabled ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-300"
+                    }">${d.custom_ad.enabled ? "ظاهر" : "مخفي"}</button>
+                  </div>
+                  <input type="text" placeholder="عنوان البانر (title)" value="${esc(d.custom_ad.title)}" oninput="state.draft.custom_ad.title = this.value; updateHeaderBadges();" class="w-full min-h-[40px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white" />
+                  <input type="url" placeholder="رابط الصورة (image_url)" dir="ltr" value="${esc(d.custom_ad.image_url)}" oninput="state.draft.custom_ad.image_url = this.value.trim(); updateHeaderBadges();" class="w-full min-h-[40px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <input type="url" placeholder="رابط التوجيه عند الضغط (target_url)" dir="ltr" value="${esc(d.custom_ad.target_url)}" oninput="state.draft.custom_ad.target_url = this.value.trim(); updateHeaderBadges();" class="w-full min-h-[40px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+
+                <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] text-slate-400">
+                  ملاحظة التدقيق: خيار «إيقاف استقبال المستخدمين الجدد» غير مدعوم في التطبيق الحالي <span dir="ltr" class="font-mono">v1.4.0</span>.
+                </div>
+              </div>
+
+              <!-- Contact Links -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-white">روابط التواصل</h3>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">رابط المراسلة المباشرة للمطور (developer_contact_url)</label>
+                  <input type="url" dir="ltr" value="${esc(d.developer_contact_url)}" oninput="state.draft.developer_contact_url = this.value.trim(); updateHeaderBadges();" class="w-full min-h-[44px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div class="p-3 rounded-xl bg-[#10182C] border border-slate-800">
+                    <span class="text-slate-400 block">القناة الرسمية (ثابتة في التطبيق):</span>
+                    <span dir="ltr" class="font-mono-tabular text-sky-400 font-bold">https://t.me/adnan_downloader</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#10182C] border border-slate-800">
+                    <span class="text-slate-400 block">الموقع الرسمي (GitHub Pages):</span>
+                    <a href="./index.html" target="_blank" class="font-bold text-cyan-300 hover:underline">index.html</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderDevices() {
+          const d = state.draft;
+          return `
+            <div class="space-y-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">إدارة الأجهزة</h2>
+                <p class="text-xs text-slate-400">التحكم الفوري بقوائم الحظر وأجهزة المطور المعفاة</p>
+              </div>
+
+              <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> يدعم <span dir="ltr" class="font-mono">control.json</span> مصفوفات المعرّفات فقط. حقول «سبب الحظر» أو «تعطيل الحظر دون مسح القائمة» غير مدعومة حالياً في التطبيق.
+              </div>
+
+              <!-- Banned Devices -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-rose-300">الأجهزة المحظورة (banned_device_ids · ${d.banned_device_ids.length})</h3>
+                <div class="flex items-center gap-2">
+                  <input id="inpBanId" type="text" dir="ltr" placeholder="أدخل Device ID للحظر..." class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="addDeviceId('banned')" class="min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">حظر الجهاز</button>
+                </div>
+                <div class="space-y-2">
+                  ${
+                    d.banned_device_ids.length === 0
+                      ? `<p class="text-xs text-slate-400">لا توجد أجهزة محظورة حالياً.</p>`
+                      : d.banned_device_ids
+                          .map(
+                            (id, i) => `
+                        <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                          <span dir="ltr" class="font-mono-tabular text-xs text-white truncate">${esc(id)}</span>
+                          <button type="button" onclick="unbanDeviceAt(${i})" class="min-h-[36px] px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold cursor-pointer shrink-0">إلغاء الحظر</button>
+                        </div>`
+                          )
+                          .join("")
+                  }
+                </div>
+              </div>
+
+              <!-- Developer Exempt Devices -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-cyan-300">أجهزة المطور المعفاة (developer_device_ids · ${d.developer_device_ids.length})</h3>
+                <div class="flex items-center gap-2">
+                  <input id="inpDevId" type="text" dir="ltr" placeholder="أدخل Device ID للإعفاء..." class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="addDeviceId('dev')" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">إضافة معرّف</button>
+                </div>
+                <div class="space-y-2">
+                  ${
+                    d.developer_device_ids.length === 0
+                      ? `<p class="text-xs text-slate-400">لا توجد أجهزة مطور مضافة.</p>`
+                      : d.developer_device_ids
+                          .map(
+                            (id, i) => `
+                        <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                          <span dir="ltr" class="font-mono-tabular text-xs text-white truncate">${esc(id)}</span>
+                          <button type="button" onclick="state.draft.developer_device_ids.splice(${i}, 1); render();" class="min-h-[36px] px-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer shrink-0">إزالة</button>
+                        </div>`
+                          )
+                          .join("")
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderSettings() {
+          const hist = getHistory();
+          return `
+            <div class="space-y-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">الإعدادات وسجل التعديلات والمشروع</h2>
+                <p class="text-xs text-slate-400">قراءة الإعدادات، استعادة النسخ الاحتياطية، وتحميل حزمة المشروع</p>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="fetchControlFromSource(true)" class="min-h-[46px] px-4 rounded-2xl bg-indigo-600/20 border border-indigo-500/35 text-cyan-300 text-xs font-bold cursor-pointer">
+                  قراءة الإعدادات الحالية وتحديثها
+                </button>
+                <button type="button" onclick="discardDraftChanges()" class="min-h-[46px] px-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer">
+                  إلغاء التغييرات غير المنشورة
+                </button>
+                <button type="button" onclick="downloadControlJsonBlob()" class="min-h-[46px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">
+                  تنزيل نسخة احتياطية (control.json)
+                </button>
+                <a href="${REPO_ZIP_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 rounded-2xl bg-emerald-600/20 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center">
+                  تحميل ملفات المشروع كاملة ZIP
+                </a>
+              </div>
+
+              <!-- Session & Security -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-extrabold text-white">الأمان والتوكن (sessionStorage)</h3>
+                <div class="flex items-center gap-2">
+                  <input id="newPatInput" type="password" value="${esc(state.pat)}" dir="ltr" placeholder="تحديث GitHub Fine-Grained PAT..." class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="updateSessionPat()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ للجلسة</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="12" dir="ltr" placeholder="تغيير رمز القفل المحلي (PIN)..." class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="updateLocalPin()" class="min-h-[42px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">تغيير PIN</button>
+                </div>
+                <button type="button" onclick="logoutAdmin()" class="w-full min-h-[44px] rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">
+                  تسجيل الخروج وإغلاق الجلسة
+                </button>
+              </div>
+
+              <!-- History & Rollback -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-extrabold text-white">سجل التعديلات واستعادة الإعدادات السابقة</h3>
+                  ${
+                    hist.length > 0
+                      ? `<button type="button" onclick="clearHistoryList()" class="text-[11px] font-bold text-rose-400 cursor-pointer">مسح السجل</button>`
+                      : ""
+                  }
+                </div>
+                ${
+                  hist.length === 0
+                    ? `<p class="text-xs text-slate-400">تُحفظ هنا نسخة احتياطية تلقائياً قبل كل عملية نشر.</p>`
+                    : `<div class="space-y-2">
+                        ${hist
+                          .map(
+                            (h, idx) => `
+                          <div class="p-3 rounded-2xl bg-[#10182C] border border-slate-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                              <p class="text-xs font-bold text-white truncate">${esc(h.label)} · v${esc(h.version)}</p>
+                              <p class="text-[11px] text-slate-400 truncate">${esc(h.at)}</p>
+                            </div>
+                            <button type="button" onclick="restoreSnapshot(${idx})" class="min-h-[36px] px-3 rounded-xl bg-indigo-600/20 border border-indigo-500/35 text-cyan-300 text-xs font-bold cursor-pointer shrink-0">استعادة</button>
+                          </div>`
+                          )
+                          .join("")}
+                      </div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        window.state_toggleMaint = function () {
+          state.draft.app_enabled = !state.draft.app_enabled;
+          render();
+        };
+
+        window.addCountryCode = function () {
+          const el = document.getElementById("inpCountry");
+          const code = (el.value || "").trim().toUpperCase();
+          if (!/^[A-Z]{2}$/.test(code)) {
+            showToast("أدخل رمز دولة من حرفين إنجليزيين مثل US أو SA.", true);
+            return;
+          }
+          if (!state.draft.blocked_countries.includes(code)) {
+            state.draft.blocked_countries.push(code);
+          }
+          el.value = "";
+          render();
+        };
+
+        window.addDeviceId = function (kind) {
+          const el = document.getElementById(kind === "banned" ? "inpBanId" : "inpDevId");
+          const val = (el.value || "").trim();
+          if (!val) return;
+          const arr = kind === "banned" ? state.draft.banned_device_ids : state.draft.developer_device_ids;
+          if (!arr.includes(val)) arr.push(val);
+          el.value = "";
+          render();
+        };
+
+        window.unbanDeviceAt = function (idx) {
+          const id = state.draft.banned_device_ids[idx];
+          openConfirmModal(
+            "إلغاء حظر الجهاز",
+            `هل تريد إزالة المعرّف ${id} من قائمة الحظر؟`,
+            "إلغاء الحظر",
+            function () {
+              state.draft.banned_device_ids.splice(idx, 1);
+              render();
+              showToast("تمت إزالة الجهاز في المسودة.");
+            }
+          );
+        };
+
+        window.discardDraftChanges = function () {
+          openConfirmModal(
+            "إلغاء التغييرات",
+            "سيتم التراجع عن جميع التعديلات غير المنشورة والعودة لآخر نسخة مقروءة.",
+            "نعم، إلغاء التغييرات",
+            function () {
+              state.draft = cloneJson(state.published);
+              render();
+              showToast("تم التراجع عن التعديلات غير المنشورة.");
+            }
+          );
+        };
+
+        window.downloadControlJsonBlob = function () {
+          const pretty = JSON.stringify(normalizeControl(state.draft), null, 2) + "\n";
+          const blob = new Blob([pretty], { type: "application/json" });
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = u;
+          a.download = "control.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(u);
+          showToast("تم تنزيل ملف control.json احتياطياً.");
+        };
+
+        window.updateSessionPat = async function () {
+          const val = (document.getElementById("newPatInput").value || "").trim();
+          if (val) {
+            sessionStorage.setItem(PAT_SESSION_KEY, val);
+            state.pat = val;
+            await fetchControlFromSource(true);
+          } else {
+            sessionStorage.removeItem(PAT_SESSION_KEY);
+            state.pat = "";
+            render();
+            showToast("تم التبديل إلى وضع المعاينة فقط.");
+          }
+        };
+
+        window.updateLocalPin = async function () {
+          const val = (document.getElementById("newPinInput").value || "").trim();
+          if (val.length < 4) {
+            showToast("الرمز الجديد يجب أن يكون 4 خانات على الأقل.", true);
+            return;
+          }
+          localStorage.setItem(PIN_STORAGE_KEY, await hashPin(val));
+          document.getElementById("newPinInput").value = "";
+          showToast("تم تحديث رمز القفل المحلي PIN.");
+        };
+
+        window.restoreSnapshot = function (idx) {
+          const hist = getHistory();
+          const snap = hist[idx];
+          if (!snap || !snap.data) return;
+          openConfirmModal(
+            "استعادة نسخة سابقة",
+            `سيتم تحميل إعدادات «${snap.label}» (v${snap.version}) إلى المسودة الحالية لمراجعتها ونشرها.`,
+            "استعادة إلى المسودة",
+            function () {
+              state.draft = normalizeControl(snap.data);
+              switchTab("overview");
+              showToast("تمت استعادة النسخة إلى المسودة — اضغط حفظ ونشر لتطبيقها.");
+            }
+          );
+        };
+
+        window.clearHistoryList = function () {
+          localStorage.removeItem(HISTORY_STORAGE_KEY);
+          render();
+          showToast("تم مسح سجل النسخ المحلي.");
+        };
+
+        function render() {
+          const root = document.getElementById("sectionRoot");
+          if (!root) return;
+          if (state.activeTab === "overview") root.innerHTML = renderOverview();
+          else if (state.activeTab === "messages") root.innerHTML = renderMessages();
+          else if (state.activeTab === "updates") root.innerHTML = renderUpdates();
+          else if (state.activeTab === "control") root.innerHTML = renderControl();
+          else if (state.activeTab === "devices") root.innerHTML = renderDevices();
+          else root.innerHTML = renderSettings();
+          updateHeaderBadges();
+        }
+
+        window.render = render;
+        window.state = state;
+        window.updateHeaderBadges = updateHeaderBadges;
+        initAuthUi();
+      })();
+    </script>
+  </body>
+</html>

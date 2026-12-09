@@ -1,0 +1,35 @@
+{
+  "app_enabled": true,
+  "maintenance_message": "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
+  "blocked_countries": [],
+  "country_block_message": "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
+  "latest_version": "1.4.0",
+  "force_update": false,
+  "update_message": "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
+  "apk_url_arm64": "",
+  "apk_url_arm32": "",
+  "inbox_messages": [
+    {
+      "id": "msg_01",
+      "title": "أهلاً بكم في Adnan Video",
+      "body": "استمتع بتحميل سريع ومشاهدة مريحة عبر المشغّل العائم. انضم لقناتنا الرسمية لمتابعة التحديثات، أو راسلنا لأي استفسار أو اقتراح.",
+      "date": "2026-12-09",
+      "action_url": "https://t.me/adnan_downloader"
+    }
+  ],
+  "performance": {
+    "parallel_download_enabled": true,
+    "max_concurrent_downloads": 2
+  },
+  "developer_contact_url": "https://t.me/L55056",
+  "custom_ad": {
+    "enabled": false,
+    "image_url": "",
+    "target_url": "",
+    "title": ""
+  },
+  "developer_device_ids": [
+    "a506fd3ebf030a04"
+  ],
+  "banned_device_ids": []
+}
