@@ -52,13 +52,20 @@
           </div>
           <div>
             <h1 class="text-lg font-extrabold text-white">لوحة تحكم Adnan Video</h1>
-            <p class="text-xs text-slate-400">إدارة <span dir="ltr" class="font-mono-tabular text-cyan-400">public/control.json</span> عبر GitHub</p>
+            <p class="text-xs text-slate-400">
+              المستودع العام: <span dir="ltr" class="font-mono-tabular text-cyan-400">Adnan20262027/adnan-video-site</span>
+            </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200/90 leading-relaxed">
-          <strong class="block text-amber-300 mb-0.5">تنبيه أمني:</strong>
-          رمز PIN المحلي هو قفل راحة على متصفح هاتفك فقط (يُحفظ كـ SHA-256 في <span dir="ltr" class="font-mono">localStorage</span>). أما رمز GitHub PAT فيُحفظ حصراً في <span dir="ltr" class="font-mono">sessionStorage</span> للجلسة الحالية فقط ويُمسح فور تسجيل الخروج.
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200/90 leading-relaxed space-y-1">
+          <strong class="block text-amber-300">تنبيه أمني وصلاحيات التوكن:</strong>
+          <p>
+            رمز PIN المحلي هو قفل راحة على متصفح هاتفك فقط (<span dir="ltr" class="font-mono">localStorage</span> SHA-256) وليس مصادقة خادم قوية.
+          </p>
+          <p>
+            الحماية الحقيقية للنشر تتم عبر <strong class="text-amber-100">GitHub Fine-grained PAT</strong> مقيّد بمستودع <span dir="ltr" class="font-mono">adnan-video-site</span> فقط وبصلاحية <span dir="ltr" class="font-mono">Contents: Read and write</span>، ويُحفظ حصراً في <span dir="ltr" class="font-mono">sessionStorage</span> للجلسة الحالية.
+          </p>
         </div>
 
         <form id="authForm" class="space-y-4">
@@ -98,11 +105,11 @@
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-1.5 gap-2">
               <label for="patInput" class="text-xs font-bold text-slate-200">
                 GitHub Fine-Grained PAT (للنشر المباشر)
               </label>
-              <span class="text-[11px] text-slate-400">Contents: Read &amp; Write</span>
+              <span dir="ltr" class="text-[11px] font-mono-tabular text-cyan-400">adnan-video-site</span>
             </div>
             <input
               id="patInput"
@@ -149,7 +156,7 @@
                   تعديلات غير منشورة
                 </span>
               </div>
-              <p id="headerModeSub" class="text-[11px] text-slate-400 truncate">متصل بالمستودع</p>
+              <p id="headerModeSub" class="text-[11px] text-slate-400 truncate">جارٍ التحقق من الاتصال...</p>
             </div>
           </div>
 
@@ -167,6 +174,17 @@
                 <path d="M8 16H3v5" />
               </svg>
               <span class="hidden sm:inline">تحديث</span>
+            </button>
+
+            <button
+              type="button"
+              id="headerDisconnectBtn"
+              onclick="disconnectToken(true)"
+              title="قطع الاتصال ومسح التوكن"
+              class="hidden min-h-[40px] px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 hover:bg-amber-500/20 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span class="hidden sm:inline">مسح التوكن</span>
+              <span class="sm:hidden">فصل</span>
             </button>
 
             <button
@@ -241,7 +259,7 @@
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-white">Adnan Video</h2>
-              <p class="text-[11px] text-cyan-400 font-semibold">لوحة الإدارة الشخصية</p>
+              <p class="text-[11px] text-cyan-400 font-semibold">لوحة إدارة المستودع العام</p>
             </div>
             <button type="button" onclick="closeDrawer()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer">✕</button>
           </div>
@@ -252,7 +270,7 @@
             <button type="button" onclick="switchTab('updates'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">⬇️ <span>إدارة التحديثات</span></button>
             <button type="button" onclick="switchTab('control'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🎛️ <span>التحكم بالتطبيق والروابط</span></button>
             <button type="button" onclick="switchTab('devices'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">📱 <span>إدارة الأجهزة</span></button>
-            <button type="button" onclick="switchTab('settings'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🗂️ <span>السجل والإعدادات والمشروع</span></button>
+            <button type="button" onclick="switchTab('settings'); closeDrawer();" class="w-full min-h-[44px] px-3 rounded-xl hover:bg-slate-800/80 text-right text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer">🗂️ <span>السجل والاتصال والإعدادات</span></button>
           </div>
         </div>
 
@@ -260,14 +278,17 @@
           <a href="./index.html" target="_blank" rel="noopener noreferrer" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center justify-center">
             🌐 فتح الموقع الرسمي (index.html)
           </a>
+          <button type="button" onclick="disconnectToken(true); closeDrawer();" class="w-full min-h-[42px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-300 cursor-pointer">
+            🔌 قطع الاتصال ومسح التوكن
+          </button>
           <button type="button" onclick="logoutAdmin()" class="w-full min-h-[42px] px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 cursor-pointer">
-            🔒 تسجيل الخروج ومسح التوكن
+            🔒 تسجيل الخروج والقفل
           </button>
         </div>
       </aside>
     </div>
 
-    <!-- ==================== MODAL OVERLAY (Messages / Preview / Publish Diff / Confirm) ==================== -->
+    <!-- ==================== MODAL OVERLAY ==================== -->
     <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal()">
       <div id="modalCard" onclick="event.stopPropagation()" class="w-full sm:max-w-lg max-h-[88dvh] bg-[#0B1120] border border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"></div>
     </div>
@@ -277,17 +298,36 @@
 
     <script>
       (function () {
+        // Single Source of Truth: Public Site & Control Repository
         const REPO_OWNER = "Adnan20262027";
-        const REPO_NAME = "adnan-video";
+        const REPO_NAME = "adnan-video-site";
         const FILE_PATH = "public/control.json";
         const BRANCH = "main";
         const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
         const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${FILE_PATH}`;
-        const REPO_ZIP_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/archive/refs/heads/${BRANCH}.zip`;
+        const PUBLIC_REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 
         const PIN_STORAGE_KEY = "adnan_admin_pin_hash_v1";
         const PAT_SESSION_KEY = "adnan_admin_gh_pat";
         const HISTORY_STORAGE_KEY = "adnan_control_history_v1";
+
+        const KNOWN_TOP_KEYS = new Set([
+          "app_enabled",
+          "maintenance_message",
+          "blocked_countries",
+          "country_block_message",
+          "latest_version",
+          "force_update",
+          "update_message",
+          "apk_url_arm64",
+          "apk_url_arm32",
+          "inbox_messages",
+          "performance",
+          "developer_contact_url",
+          "custom_ad",
+          "developer_device_ids",
+          "banned_device_ids",
+        ]);
 
         const DEFAULT_CONTROL = {
           app_enabled: true,
@@ -327,7 +367,10 @@
           activeTab: "overview",
           pat: sessionStorage.getItem(PAT_SESSION_KEY) || "",
           sha: "",
-          sourceMode: "offline",
+          connectionStatus: "idle", // "idle" | "checking" | "connected" | "readonly" | "error"
+          connectionError: "",
+          lastHttpStatus: null,
+          rateLimit: { remaining: null, limit: null, resetAt: "" },
           lastTimestamp: "لم يتم الجلب بعد",
           published: cloneJson(DEFAULT_CONTROL),
           draft: cloneJson(DEFAULT_CONTROL),
@@ -357,10 +400,44 @@
           return "";
         }
 
+        function sortObjectDeep(value) {
+          if (Array.isArray(value)) return value.map(sortObjectDeep);
+          if (value && typeof value === "object") {
+            const sorted = {};
+            Object.keys(value)
+              .sort()
+              .forEach((k) => {
+                sorted[k] = sortObjectDeep(value[k]);
+              });
+            return sorted;
+          }
+          return value;
+        }
+
+        function canonicalStringify(value) {
+          return JSON.stringify(sortObjectDeep(value));
+        }
+
+        function getExtraTopLevelKeys(cfg) {
+          if (!cfg || typeof cfg !== "object") return [];
+          return Object.keys(cfg).filter((k) => !KNOWN_TOP_KEYS.has(k));
+        }
+
+        // Non-destructive normalization: preserves all unknown top-level keys
+        // (such as scheduled_message) and unknown nested keys inside performance, custom_ad, and inbox_messages.
         function normalizeControl(raw) {
-          const src = raw && typeof raw === "object" ? raw : {};
+          const src = raw && typeof raw === "object" && !Array.isArray(raw) ? cloneJson(raw) : {};
           const d = DEFAULT_CONTROL;
-          return {
+          const rawPerf =
+            src.performance && typeof src.performance === "object" && !Array.isArray(src.performance)
+              ? src.performance
+              : {};
+          const rawAd =
+            src.custom_ad && typeof src.custom_ad === "object" && !Array.isArray(src.custom_ad)
+              ? src.custom_ad
+              : {};
+
+          const normalized = Object.assign({}, src, {
             app_enabled: typeof src.app_enabled === "boolean" ? src.app_enabled : d.app_enabled,
             maintenance_message:
               typeof src.maintenance_message === "string" && src.maintenance_message.trim()
@@ -391,42 +468,47 @@
             apk_url_arm64: typeof src.apk_url_arm64 === "string" ? src.apk_url_arm64.trim() : "",
             apk_url_arm32: typeof src.apk_url_arm32 === "string" ? src.apk_url_arm32.trim() : "",
             inbox_messages: Array.isArray(src.inbox_messages)
-              ? src.inbox_messages.map((m, idx) => ({
-                  id: String((m && m.id) || `msg_${idx + 1}`).trim(),
-                  title: String((m && m.title) || "").trim(),
-                  body: String((m && m.body) || "").trim(),
-                  date: String((m && m.date) || "").trim(),
-                  action_url: String((m && m.action_url) || "").trim(),
-                }))
+              ? src.inbox_messages.map((m, idx) => {
+                  const base = m && typeof m === "object" && !Array.isArray(m) ? cloneJson(m) : {};
+                  return Object.assign({}, base, {
+                    id: String((base && base.id) || `msg_${idx + 1}`).trim(),
+                    title: String((base && base.title) || "").trim(),
+                    body: String((base && base.body) || "").trim(),
+                    date: String((base && base.date) || "").trim(),
+                    action_url: String((base && base.action_url) || "").trim(),
+                  });
+                })
               : cloneJson(d.inbox_messages),
-            performance: {
+            performance: Object.assign({}, rawPerf, {
               parallel_download_enabled:
-                typeof src.performance?.parallel_download_enabled === "boolean"
-                  ? src.performance.parallel_download_enabled
+                typeof rawPerf.parallel_download_enabled === "boolean"
+                  ? rawPerf.parallel_download_enabled
                   : true,
               max_concurrent_downloads:
-                Number.isFinite(Number(src.performance?.max_concurrent_downloads)) &&
-                Number(src.performance?.max_concurrent_downloads) > 0
-                  ? Math.min(8, Math.max(1, Math.round(Number(src.performance.max_concurrent_downloads))))
+                Number.isFinite(Number(rawPerf.max_concurrent_downloads)) &&
+                Number(rawPerf.max_concurrent_downloads) > 0
+                  ? Math.min(8, Math.max(1, Math.round(Number(rawPerf.max_concurrent_downloads))))
                   : 2,
-            },
+            }),
             developer_contact_url:
               typeof src.developer_contact_url === "string" && src.developer_contact_url.trim()
                 ? src.developer_contact_url.trim()
                 : d.developer_contact_url,
-            custom_ad: {
-              enabled: Boolean(src.custom_ad?.enabled),
-              image_url: typeof src.custom_ad?.image_url === "string" ? src.custom_ad.image_url.trim() : "",
-              target_url: typeof src.custom_ad?.target_url === "string" ? src.custom_ad.target_url.trim() : "",
-              title: typeof src.custom_ad?.title === "string" ? src.custom_ad.title.trim() : "",
-            },
+            custom_ad: Object.assign({}, rawAd, {
+              enabled: Boolean(rawAd.enabled),
+              image_url: typeof rawAd.image_url === "string" ? rawAd.image_url.trim() : "",
+              target_url: typeof rawAd.target_url === "string" ? rawAd.target_url.trim() : "",
+              title: typeof rawAd.title === "string" ? rawAd.title.trim() : "",
+            }),
             developer_device_ids: Array.isArray(src.developer_device_ids)
               ? Array.from(new Set(src.developer_device_ids.map((x) => String(x || "").trim()).filter(Boolean)))
               : [],
             banned_device_ids: Array.isArray(src.banned_device_ids)
               ? Array.from(new Set(src.banned_device_ids.map((x) => String(x || "").trim()).filter(Boolean)))
               : [],
-          };
+          });
+
+          return normalized;
         }
 
         function utf8ToBase64(str) {
@@ -452,7 +534,6 @@
               .map((b) => b.toString(16).padStart(2, "0"))
               .join("");
           }
-          // Fallback deterministic hash if opened via file:// without subtle crypto
           let h = 2166136261;
           for (let i = 0; i < text.length; i++) {
             h ^= text.charCodeAt(i);
@@ -472,22 +553,96 @@
               ? "bg-rose-950 border border-rose-500/60 text-rose-100"
               : "bg-slate-900 border border-indigo-500/50 text-white");
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+          toastTimer = setTimeout(() => box.classList.add("hidden"), 4200);
         }
 
         function isDirty() {
-          return JSON.stringify(normalizeControl(state.draft)) !== JSON.stringify(normalizeControl(state.published));
+          return canonicalStringify(normalizeControl(state.draft)) !== canonicalStringify(normalizeControl(state.published));
+        }
+
+        function extractRateLimit(headers) {
+          if (!headers || typeof headers.get !== "function") {
+            return { remaining: null, limit: null, resetAt: "" };
+          }
+          const remRaw = headers.get("x-ratelimit-remaining");
+          const limRaw = headers.get("x-ratelimit-limit");
+          const rstRaw = headers.get("x-ratelimit-reset");
+          let resetAt = "";
+          if (rstRaw && /^\d+$/.test(rstRaw)) {
+            const d = new Date(Number(rstRaw) * 1000);
+            resetAt = d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+          }
+          return {
+            remaining: remRaw !== null && remRaw !== "" ? Number(remRaw) : null,
+            limit: limRaw !== null && limRaw !== "" ? Number(limRaw) : null,
+            resetAt,
+          };
+        }
+
+        function formatGitHubError(status, errJson, rateLimit) {
+          const apiMsg = errJson && errJson.message ? String(errJson.message) : "";
+          if (status === 401) {
+            return "رمز التوكن غير صالح أو منتهي الصلاحية (401). أدخل Fine-grained PAT صحيحاً.";
+          }
+          if (status === 403) {
+            if (rateLimit && rateLimit.remaining === 0) {
+              return `تم تجاوز حد طلبات GitHub API (403 Rate Limit). يُعاد التعيين عند ${rateLimit.resetAt || "قريباً"}.`;
+            }
+            return "تم رفض الوصول (403): تأكد من أن التوكن يملك صلاحية Contents: Read and Write على مستودع adnan-video-site.";
+          }
+          if (status === 404) {
+            return "المستودع أو الملف غير موجود (404): تأكد من وجود public/control.json في فرع main بمستودع adnan-video-site وصلاحية التوكن.";
+          }
+          if (status === 409) {
+            return "تعارض في نسخة الملف (409 Conflict): تم تعديل control.json من مصدر آخر. اضغط «تحديث» أولاً.";
+          }
+          if (status === 422) {
+            return `تعذر تنفيذ العملية (422): تحقق من SHA الملف وفرع ${BRANCH}. ${apiMsg}`;
+          }
+          if (status === 429) {
+            return "طلبات كثيرة جداً في وقت قصير (429): انتظر دقيقة ثم أعد المحاولة.";
+          }
+          return apiMsg ? `خطأ GitHub (${status}): ${apiMsg}` : `استجابة غير متوقعة من GitHub (HTTP ${status})`;
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs) {
+          const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 10000) : null;
+          try {
+            const opts = Object.assign({}, options || {});
+            if (controller) opts.signal = controller.signal;
+            return await fetch(url, opts);
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
         }
 
         function updateHeaderBadges() {
           const dirty = document.getElementById("dirtyBadge");
           const sub = document.getElementById("headerModeSub");
+          const discBtn = document.getElementById("headerDisconnectBtn");
           if (dirty) dirty.classList.toggle("hidden", !isDirty());
+          if (discBtn) discBtn.classList.toggle("hidden", !state.pat);
+
           if (sub) {
-            sub.textContent = state.pat
-              ? `متصل بـ GitHub API · آخر مزامنة: ${state.lastTimestamp}`
-              : `وضع المعاينة (قراءة فقط) · ${state.lastTimestamp}`;
+            if (state.connectionStatus === "checking") {
+              sub.textContent = `جارٍ التحقق من ${REPO_OWNER}/${REPO_NAME}...`;
+              sub.className = "text-[11px] text-cyan-300 truncate";
+            } else if (state.pat && state.connectionStatus === "connected") {
+              sub.textContent = `موثّق بـ GitHub API (${REPO_NAME}) · ${state.lastTimestamp}`;
+              sub.className = "text-[11px] text-emerald-300 truncate";
+            } else if (state.connectionStatus === "error") {
+              sub.textContent = `تعذر الاتصال (${state.lastHttpStatus || "شبكة"}) · ${REPO_NAME}`;
+              sub.className = "text-[11px] text-rose-300 truncate";
+            } else if (state.connectionStatus === "readonly") {
+              sub.textContent = `وضع القراءة العامة (${REPO_NAME}) · ${state.lastTimestamp}`;
+              sub.className = "text-[11px] text-amber-300 truncate";
+            } else {
+              sub.textContent = `غير متصل بعد · ${REPO_NAME}`;
+              sub.className = "text-[11px] text-slate-400 truncate";
+            }
           }
+
           document.querySelectorAll(".nav-btn").forEach((btn) => {
             const target = btn.getAttribute("data-nav");
             const active =
@@ -533,7 +688,7 @@
               : "إعداد أولي: أنشئ رمز قفل محلي (PIN)";
           }
           if (confirmWrap) confirmWrap.classList.toggle("hidden", hasPin);
-          if (patInput && state.pat) patInput.value = state.pat;
+          if (patInput) patInput.value = state.pat || "";
         }
 
         document.getElementById("authForm").addEventListener("submit", async function (e) {
@@ -573,17 +728,42 @@
             sessionStorage.removeItem(PAT_SESSION_KEY);
             state.pat = "";
           }
+          state.sha = "";
+          state.connectionStatus = "idle";
+          state.connectionError = "";
+          state.lastHttpStatus = null;
 
           document.getElementById("lockScreen").classList.add("hidden");
           document.getElementById("adminApp").classList.remove("hidden");
           await fetchControlFromSource(false);
-          render();
         });
+
+        window.disconnectToken = function (shouldRefetchReadonly) {
+          sessionStorage.removeItem(PAT_SESSION_KEY);
+          state.pat = "";
+          state.sha = "";
+          state.connectionError = "";
+          state.lastHttpStatus = null;
+          state.connectionStatus = "idle";
+          const newPatEl = document.getElementById("newPatInput");
+          if (newPatEl) newPatEl.value = "";
+          const lockPatEl = document.getElementById("patInput");
+          if (lockPatEl) lockPatEl.value = "";
+          showToast("تم مسح التوكن من sessionStorage وقطع الاتصال بـ GitHub API.");
+          if (shouldRefetchReadonly) {
+            fetchControlFromSource(false);
+          } else {
+            render();
+          }
+        };
 
         window.logoutAdmin = function () {
           sessionStorage.removeItem(PAT_SESSION_KEY);
           state.pat = "";
           state.sha = "";
+          state.connectionStatus = "idle";
+          state.connectionError = "";
+          state.lastHttpStatus = null;
           closeDrawer();
           closeModal();
           document.getElementById("pinInput").value = "";
@@ -596,29 +776,57 @@
 
         // ==================== GITHUB READ & WRITE ====================
         window.fetchControlFromSource = async function (showMessage) {
+          state.connectionStatus = "checking";
+          state.connectionError = "";
+          state.lastHttpStatus = null;
+          updateHeaderBadges();
+
           try {
             let parsed = null;
             if (state.pat) {
-              const res = await fetch(`${API_URL}?ref=${BRANCH}&t=${Date.now()}`, {
-                cache: "no-store",
-                headers: {
-                  Authorization: `Bearer ${state.pat}`,
-                  Accept: "application/vnd.github+json",
+              const res = await fetchWithTimeout(
+                `${API_URL}?ref=${BRANCH}&t=${Date.now()}`,
+                {
+                  cache: "no-store",
+                  headers: {
+                    Authorization: `Bearer ${state.pat}`,
+                    Accept: "application/vnd.github+json",
+                  },
                 },
-              });
+                10000
+              );
+              state.lastHttpStatus = res.status;
+              state.rateLimit = extractRateLimit(res.headers);
+
               if (!res.ok) {
                 const errJson = await res.json().catch(() => ({}));
-                throw new Error(errJson.message || `GitHub HTTP ${res.status}`);
+                state.sha = "";
+                throw new Error(formatGitHubError(res.status, errJson, state.rateLimit));
               }
+
               const payload = await res.json();
-              state.sha = payload.sha || "";
-              state.sourceMode = "github-api";
+              if (!payload || !payload.sha || typeof payload.content !== "string") {
+                state.sha = "";
+                throw new Error("استجابة GitHub Contents API غير مكتملة (لا يوجد sha أو content).");
+              }
               parsed = JSON.parse(base64ToUtf8(payload.content));
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                throw new Error("محتوى public/control.json ليس كائن JSON صالحاً.");
+              }
+              state.sha = payload.sha;
+              state.connectionStatus = "connected";
             } else {
-              const res = await fetch(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              state.sourceMode = "raw-readonly";
+              const res = await fetchWithTimeout(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" }, 9000);
+              state.lastHttpStatus = res.status;
+              if (!res.ok) {
+                throw new Error(`تعذّر جلب النسخة العامة من adnan-video-site (HTTP ${res.status})`);
+              }
               parsed = await res.json();
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                throw new Error("محتوى public/control.json العام غير صالح.");
+              }
+              state.sha = "";
+              state.connectionStatus = "readonly";
             }
 
             const norm = normalizeControl(parsed);
@@ -628,10 +836,24 @@
               hour: "2-digit",
               minute: "2-digit",
             });
-            if (showMessage) showToast("تم جلب أحدث إعدادات control.json بنجاح.");
+            if (showMessage) {
+              showToast(
+                state.connectionStatus === "connected"
+                  ? "تم التحقق من التوكن وجلب public/control.json بنجاح."
+                  : "تم جلب أحدث نسخة عامة للمعاينة (قراءة فقط)."
+              );
+            }
           } catch (err) {
-            state.lastTimestamp = "تعذر الاتصال — نسخة افتراضية";
-            showToast("تعذر القراءة من GitHub: " + (err && err.message ? err.message : "خطأ شبكة"), true);
+            const msg =
+              err && err.name === "AbortError"
+                ? "انتهت مهلة الاتصال بـ GitHub. تحقق من الإنترنت وأعد المحاولة."
+                : err && err.message
+                ? err.message
+                : "خطأ شبكة أثناء الاتصال بـ GitHub";
+            state.connectionStatus = "error";
+            state.connectionError = msg;
+            state.lastTimestamp = "فشل الجلب";
+            showToast(msg, true);
           }
           render();
         };
@@ -680,30 +902,39 @@
           if (oldCfg.apk_url_arm64 !== newCfg.apk_url_arm64) diffs.push("تغيير رابط APK ARM64");
           if (oldCfg.apk_url_arm32 !== newCfg.apk_url_arm32) diffs.push("تغيير رابط APK ARM32");
           if (oldCfg.update_message !== newCfg.update_message) diffs.push("تعديل رسالة التحديث");
-          if (JSON.stringify(oldCfg.inbox_messages) !== JSON.stringify(newCfg.inbox_messages)) {
+          if (canonicalStringify(oldCfg.inbox_messages) !== canonicalStringify(newCfg.inbox_messages)) {
             diffs.push(`الرسائل والإعلانات (${oldCfg.inbox_messages.length} ← ${newCfg.inbox_messages.length})`);
           }
           if (oldCfg.developer_contact_url !== newCfg.developer_contact_url) {
             diffs.push(`رابط التواصل: ${newCfg.developer_contact_url}`);
           }
-          if (JSON.stringify(oldCfg.blocked_countries) !== JSON.stringify(newCfg.blocked_countries)) {
+          if (canonicalStringify(oldCfg.blocked_countries) !== canonicalStringify(newCfg.blocked_countries)) {
             diffs.push(`الدول المحظورة: [${newCfg.blocked_countries.join(", ") || "لا يوجد"}]`);
           }
           if (oldCfg.country_block_message !== newCfg.country_block_message) {
             diffs.push("تعديل رسالة حظر الدول");
           }
-          if (JSON.stringify(oldCfg.performance) !== JSON.stringify(newCfg.performance)) {
+          if (canonicalStringify(oldCfg.performance) !== canonicalStringify(newCfg.performance)) {
             diffs.push("تعديل إعدادات الأداء (التحميل المتوازي / المهام المتزامنة)");
           }
-          if (JSON.stringify(oldCfg.custom_ad) !== JSON.stringify(newCfg.custom_ad)) {
+          if (canonicalStringify(oldCfg.custom_ad) !== canonicalStringify(newCfg.custom_ad)) {
             diffs.push("تعديل البانر الإعلاني المخصص");
           }
-          if (JSON.stringify(oldCfg.banned_device_ids) !== JSON.stringify(newCfg.banned_device_ids)) {
+          if (canonicalStringify(oldCfg.banned_device_ids) !== canonicalStringify(newCfg.banned_device_ids)) {
             diffs.push(`الأجهزة المحظورة (${oldCfg.banned_device_ids.length} ← ${newCfg.banned_device_ids.length})`);
           }
-          if (JSON.stringify(oldCfg.developer_device_ids) !== JSON.stringify(newCfg.developer_device_ids)) {
+          if (canonicalStringify(oldCfg.developer_device_ids) !== canonicalStringify(newCfg.developer_device_ids)) {
             diffs.push(`أجهزة المطور المعفاة (${oldCfg.developer_device_ids.length} ← ${newCfg.developer_device_ids.length})`);
           }
+
+          const allExtraKeys = Array.from(
+            new Set([...getExtraTopLevelKeys(oldCfg), ...getExtraTopLevelKeys(newCfg)])
+          );
+          allExtraKeys.forEach((key) => {
+            if (canonicalStringify(oldCfg[key]) !== canonicalStringify(newCfg[key])) {
+              diffs.push(`تعديل الحقل الإضافي (${key})`);
+            }
+          });
           return diffs;
         }
 
@@ -715,58 +946,75 @@
             return;
           }
           if (!state.pat) {
-            showToast("يجب إدخال GitHub PAT للنشر الفعلي.", true);
+            showToast("يجب إدخال GitHub Fine-grained PAT للنشر الفعلي.", true);
             return;
           }
 
           const btn = document.getElementById("confirmPublishBtn");
           if (btn) {
             btn.disabled = true;
-            btn.textContent = "جارٍ النشر إلى GitHub...";
+            btn.textContent = "جارٍ النشر إلى adnan-video-site...";
           }
 
           try {
             if (!state.sha) {
-              const checkRes = await fetch(`${API_URL}?ref=${BRANCH}&t=${Date.now()}`, {
-                cache: "no-store",
-                headers: {
-                  Authorization: `Bearer ${state.pat}`,
-                  Accept: "application/vnd.github+json",
+              const checkRes = await fetchWithTimeout(
+                `${API_URL}?ref=${BRANCH}&t=${Date.now()}`,
+                {
+                  cache: "no-store",
+                  headers: {
+                    Authorization: `Bearer ${state.pat}`,
+                    Accept: "application/vnd.github+json",
+                  },
                 },
-              });
-              if (checkRes.ok) {
-                const j = await checkRes.json();
-                state.sha = j.sha || "";
+                10000
+              );
+              state.lastHttpStatus = checkRes.status;
+              state.rateLimit = extractRateLimit(checkRes.headers);
+              if (!checkRes.ok) {
+                const errJson = await checkRes.json().catch(() => ({}));
+                throw new Error(formatGitHubError(checkRes.status, errJson, state.rateLimit));
               }
+              const j = await checkRes.json();
+              if (!j || !j.sha) {
+                throw new Error("تعذر قراءة SHA الحالي لملف public/control.json قبل النشر.");
+              }
+              state.sha = j.sha;
             }
 
             pushHistorySnapshot("قبل النشر", state.published);
 
             const pretty = JSON.stringify(clean, null, 2) + "\n";
-            const putRes = await fetch(API_URL, {
-              method: "PUT",
-              headers: {
-                Authorization: `Bearer ${state.pat}`,
-                Accept: "application/vnd.github+json",
-                "Content-Type": "application/json",
+            const putRes = await fetchWithTimeout(
+              API_URL,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${state.pat}`,
+                  Accept: "application/vnd.github+json",
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  message: (commitMsg || "").trim() || "Update public/control.json via Adnan Video Admin",
+                  content: utf8ToBase64(pretty),
+                  sha: state.sha,
+                  branch: BRANCH,
+                }),
               },
-              body: JSON.stringify({
-                message: (commitMsg || "").trim() || "Update control.json via Adnan Video Admin",
-                content: utf8ToBase64(pretty),
-                sha: state.sha,
-                branch: BRANCH,
-              }),
-            });
+              12000
+            );
 
+            state.lastHttpStatus = putRes.status;
+            state.rateLimit = extractRateLimit(putRes.headers);
             const resJson = await putRes.json().catch(() => ({}));
             if (!putRes.ok) {
-              if (putRes.status === 409) {
-                throw new Error("تعارض في النسخة (409): تم تعديل الملف من مكان آخر، اضغط تحديث البيانات أولاً.");
-              }
-              throw new Error(resJson.message || `GitHub HTTP ${putRes.status}`);
+              if (putRes.status === 409) state.sha = "";
+              throw new Error(formatGitHubError(putRes.status, resJson, state.rateLimit));
             }
 
             state.sha = (resJson.content && resJson.content.sha) || "";
+            state.connectionStatus = "connected";
+            state.connectionError = "";
             state.published = cloneJson(clean);
             state.draft = cloneJson(clean);
             state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", {
@@ -775,13 +1023,22 @@
             });
             closeModal();
             render();
-            showToast("تم حفظ ونشر التغييرات إلى GitHub بنجاح!");
+            showToast("تم حفظ ونشر public/control.json إلى adnan-video-site بنجاح!");
           } catch (err) {
-            showToast("فشل النشر: " + (err && err.message ? err.message : "خطأ غير معروف"), true);
+            const msg =
+              err && err.name === "AbortError"
+                ? "انتهت مهلة الاتصال أثناء النشر إلى GitHub."
+                : err && err.message
+                ? err.message
+                : "خطأ غير معروف أثناء النشر";
+            state.connectionStatus = "error";
+            state.connectionError = msg;
+            showToast("فشل النشر: " + msg, true);
             if (btn) {
               btn.disabled = false;
               btn.textContent = "تأكيد ونشر التغييرات";
             }
+            updateHeaderBadges();
           }
         }
 
@@ -839,6 +1096,11 @@
               <button type="button" onclick="closeModal()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 overflow-y-auto space-y-4">
+              <div class="rounded-xl bg-[#060913] border border-slate-800 px-3 py-2 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                <span>المستودع الهدف:</span>
+                <span dir="ltr" class="font-mono-tabular text-cyan-300">${REPO_OWNER}/${REPO_NAME} (${BRANCH}:${FILE_PATH})</span>
+              </div>
+
               ${
                 errors.length > 0
                   ? `<div class="rounded-2xl bg-rose-500/15 border border-rose-500/40 p-3.5 space-y-1 text-xs text-rose-200">
@@ -863,7 +1125,7 @@
                 canCommit && errors.length === 0
                   ? `<div>
                       <label class="block text-xs font-bold text-slate-300 mb-1.5">رسالة الحفظ (Commit Message)</label>
-                      <input id="commitMsgInput" type="text" value="Update control.json via Adnan Video Admin" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                      <input id="commitMsgInput" type="text" value="Update public/control.json via Adnan Video Admin" dir="ltr" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                     </div>`
                   : ""
               }
@@ -986,13 +1248,14 @@
 
           document.getElementById("msgForm").onsubmit = function (ev) {
             ev.preventDefault();
-            const item = {
+            const base = isEdit && existing && typeof existing === "object" ? cloneJson(existing) : {};
+            const item = Object.assign({}, base, {
               id: (document.getElementById("mId").value || "").trim(),
               title: (document.getElementById("mTitle").value || "").trim(),
               body: (document.getElementById("mBody").value || "").trim(),
               date: (document.getElementById("mDate").value || "").trim(),
               action_url: (document.getElementById("mUrl").value || "").trim(),
-            };
+            });
             if (!item.id || !item.title) {
               showToast("المعرّف والعنوان مطلوبان.", true);
               return;
@@ -1026,19 +1289,105 @@
           );
         };
 
+        window.openScheduledJsonModal = function () {
+          const currentVal = state.draft.scheduled_message !== undefined
+            ? JSON.stringify(state.draft.scheduled_message, null, 2)
+            : "";
+          openModalHtml(`
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">حقل scheduled_message</h3>
+              <button type="button" onclick="closeModal()" class="min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form id="schedForm" class="p-5 space-y-3">
+              <p class="text-xs text-slate-400 leading-relaxed">
+                يتم الحفاظ على <span dir="ltr" class="font-mono text-cyan-300">scheduled_message</span> وأي حقول مستقبلية تلقائياً دون حذفها عند الحفظ. اترك المربع فارغاً تماماً لإزالة الحقل من الملف، أو أدخل JSON صالحاً لتعديله.
+              </p>
+              <textarea id="schedJsonInput" rows="7" dir="ltr" placeholder='{"id":"sched_01","title":"...","body":"..."}' class="w-full p-3 rounded-xl bg-[#060913] border border-slate-700 text-xs font-mono-tabular text-emerald-300">${esc(currentVal)}</textarea>
+              <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 min-h-[44px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">تطبيق على المسودة</button>
+                <button type="button" onclick="closeModal()" class="min-h-[44px] px-4 rounded-2xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+              </div>
+            </form>
+          `);
+
+          document.getElementById("schedForm").onsubmit = function (ev) {
+            ev.preventDefault();
+            const raw = (document.getElementById("schedJsonInput").value || "").trim();
+            if (!raw) {
+              delete state.draft.scheduled_message;
+              closeModal();
+              render();
+              showToast("تمت إزالة scheduled_message من المسودة.");
+              return;
+            }
+            try {
+              const parsed = JSON.parse(raw);
+              state.draft.scheduled_message = parsed;
+              closeModal();
+              render();
+              showToast("تم تحديث scheduled_message في المسودة مع الحفاظ على بنيته.");
+            } catch {
+              showToast("صيغة JSON غير صالحة في حقل scheduled_message.", true);
+            }
+          };
+        };
+
+        // ==================== CONNECTION STATUS BANNER ====================
+        function renderConnectionAlertBanner() {
+          if (state.connectionStatus === "error") {
+            return `
+              <div class="rounded-2xl bg-rose-500/10 border border-rose-500/35 p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs sm:text-sm font-extrabold text-rose-300">فشل التحقق / الاتصال بـ GitHub</p>
+                    <p class="text-xs text-rose-100/90 mt-0.5 leading-relaxed">${esc(state.connectionError)}</p>
+                  </div>
+                  ${
+                    state.lastHttpStatus
+                      ? `<span dir="ltr" class="font-mono-tabular text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/30 shrink-0">HTTP ${esc(state.lastHttpStatus)}</span>`
+                      : ""
+                  }
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="fetchControlFromSource(true)" class="min-h-[36px] px-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs font-bold cursor-pointer">إعادة المحاولة</button>
+                  <button type="button" onclick="switchTab('settings')" class="min-h-[36px] px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">تحديث التوكن من الإعدادات</button>
+                  ${
+                    state.pat
+                      ? `<button type="button" onclick="disconnectToken(true)" class="min-h-[36px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs font-bold cursor-pointer">مسح التوكن والعودة للمعاينة</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          }
+          if (state.connectionStatus === "readonly") {
+            return `
+              <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <span class="text-amber-200">وضع القراءة العامة فقط — للنشر المباشر أدخل Fine-grained PAT في الإعدادات.</span>
+                <button type="button" onclick="switchTab('settings')" class="min-h-[34px] px-3 rounded-lg bg-amber-500/20 text-amber-100 font-bold shrink-0 cursor-pointer">إدخال التوكن</button>
+              </div>
+            `;
+          }
+          return "";
+        }
+
         // ==================== RENDER SECTIONS ====================
         function renderOverview() {
           const d = state.draft;
           const hasApk64 = Boolean(sanitizeHttpUrl(d.apk_url_arm64));
           const hasApk32 = Boolean(sanitizeHttpUrl(d.apk_url_arm32));
           const updateActive = hasApk64 || hasApk32;
+          const extraKeys = getExtraTopLevelKeys(d);
+
           return `
             <div class="space-y-4">
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-white">حالة التطبيق المباشرة</h2>
-                    <p class="text-xs text-slate-400">ملخص إعدادات <span dir="ltr" class="font-mono-tabular">public/control.json</span></p>
+                    <p class="text-xs text-slate-400">
+                      المصدر: <span dir="ltr" class="font-mono-tabular text-cyan-400">${REPO_OWNER}/${REPO_NAME} · ${FILE_PATH}</span>
+                    </p>
                   </div>
                   <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${
                     d.app_enabled
@@ -1063,10 +1412,34 @@
                     <p class="text-base font-extrabold font-mono-tabular text-rose-300 mt-0.5">${d.banned_device_ids.length}</p>
                   </div>
                   <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
-                    <p class="text-[11px] text-slate-400">آخر مزامنة</p>
-                    <p class="text-xs font-bold text-slate-200 mt-1 truncate">${esc(state.lastTimestamp)}</p>
+                    <p class="text-[11px] text-slate-400">حالة الاتصال</p>
+                    <p class="text-xs font-bold mt-1 truncate ${
+                      state.connectionStatus === "connected"
+                        ? "text-emerald-300"
+                        : state.connectionStatus === "error"
+                        ? "text-rose-300"
+                        : "text-amber-300"
+                    }">
+                      ${
+                        state.connectionStatus === "connected"
+                          ? "موثّق (" + esc(state.lastTimestamp) + ")"
+                          : state.connectionStatus === "error"
+                          ? "فشل الاتصال"
+                          : state.connectionStatus === "readonly"
+                          ? "قراءة فقط"
+                          : "جارٍ التحقق..."
+                      }
+                    </p>
                   </div>
                 </div>
+
+                ${
+                  extraKeys.length > 0
+                    ? `<div class="rounded-2xl bg-indigo-500/10 border border-indigo-500/25 px-3 py-2 text-xs text-cyan-200">
+                        حقول إضافية محفوظة تلقائياً في JSON: <span dir="ltr" class="font-mono-tabular">${esc(extraKeys.join(", "))}</span>
+                      </div>`
+                    : ""
+                }
 
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                   <button type="button" onclick="state_toggleMaint()" class="min-h-[44px] px-3 rounded-2xl border text-xs font-bold cursor-pointer ${
@@ -1082,7 +1455,7 @@
                 </div>
               </div>
 
-              <!-- App Behavior Preview (Matched to remoteControl.ts) -->
+              <!-- App Behavior Preview -->
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
                 <h3 class="text-sm font-extrabold text-white">معاينة التطبيق (محاكاة منطق <span dir="ltr" class="font-mono text-cyan-400">remoteControl.ts</span>)</h3>
                 <div class="space-y-2 text-xs">
@@ -1115,7 +1488,9 @@
         }
 
         function renderMessages() {
-          const msgs = state.draft.inbox_messages;
+          const d = state.draft;
+          const msgs = d.inbox_messages;
+          const hasScheduled = d.scheduled_message !== undefined;
           return `
             <div class="space-y-4">
               <div class="flex items-center justify-between gap-2">
@@ -1129,7 +1504,24 @@
               </div>
 
               <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
-                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> يعرض صندوق الرسائل في التطبيق الحقول التالية فقط: (<span dir="ltr" class="font-mono text-cyan-400">id, title, body, date, action_url</span>). خيارات نوع الرسالة/الأولوية/الإخفاء المؤقت/مدة الظهور غير مدعومة في التطبيق الحالي.
+                <strong class="text-slate-200">ملاحظة التدقيق:</strong> يعرض صندوق الرسائل في التطبيق الحقول (<span dir="ltr" class="font-mono text-cyan-400">id, title, body, date, action_url</span>)، وتقوم اللوحة بالحفاظ على أي حقول إضافية داخل كل رسالة أو داخل <span dir="ltr" class="font-mono text-cyan-400">scheduled_message</span> دون حذفها.
+              </div>
+
+              <!-- Preserved scheduled_message inspector -->
+              <div class="rounded-2xl bg-[#0B1120] border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-white">حقل <span dir="ltr" class="font-mono text-cyan-300">scheduled_message</span></p>
+                  <p class="text-[11px] text-slate-400 truncate">
+                    ${
+                      hasScheduled
+                        ? "موجود في الملف ومحفوظ بالكامل دون تعديل تلقائي."
+                        : "غير موجود حالياً في الملف (سيتم الحفاظ عليه تلقائياً إذا أُضيف)."
+                    }
+                  </p>
+                </div>
+                <button type="button" onclick="openScheduledJsonModal()" class="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold shrink-0 cursor-pointer">
+                  ${hasScheduled ? "عرض / تعديل" : "إضافة / فحص"}
+                </button>
               </div>
 
               ${
@@ -1172,7 +1564,7 @@
               </div>
 
               <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
-                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> حقل «أقل إصدار مسموح» (<span dir="ltr" class="font-mono">min_supported_version</span>) غير مدعوم في التطبيق الحالي. كما لا يظهر التحديث الإجباري إلا إذا كان الإصدار أحدث وتوفّر رابط APK صالح.
+                <strong class="text-slate-200">ملاحظة التدقيق:</strong> لا يظهر التحديث الإجباري داخل التطبيق إلا إذا كان <span dir="ltr" class="font-mono">latest_version</span> أحدث وتوفّر رابط APK صالح.
               </div>
 
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
@@ -1193,12 +1585,12 @@
 
                 <div>
                   <label class="block text-xs font-bold text-slate-300 mb-1">رابط APK نسخة ARM64 (apk_url_arm64)</label>
-                  <input id="inpArm64" type="url" value="${esc(d.apk_url_arm64)}" oninput="state.draft.apk_url_arm64 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/.../Adnan-Video-arm64-v8a.apk" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <input id="inpArm64" type="url" value="${esc(d.apk_url_arm64)}" oninput="state.draft.apk_url_arm64 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/Adnan20262027/adnan-video-site/releases/..." class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold text-slate-300 mb-1">رابط APK نسخة ARM32 (apk_url_arm32)</label>
-                  <input id="inpArm32" type="url" value="${esc(d.apk_url_arm32)}" oninput="state.draft.apk_url_arm32 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/.../Adnan-Video-armeabi-v7a.apk" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <input id="inpArm32" type="url" value="${esc(d.apk_url_arm32)}" oninput="state.draft.apk_url_arm32 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/Adnan20262027/adnan-video-site/releases/..." class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                 </div>
 
                 <div>
@@ -1301,10 +1693,6 @@
                   <input type="url" placeholder="رابط الصورة (image_url)" dir="ltr" value="${esc(d.custom_ad.image_url)}" oninput="state.draft.custom_ad.image_url = this.value.trim(); updateHeaderBadges();" class="w-full min-h-[40px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                   <input type="url" placeholder="رابط التوجيه عند الضغط (target_url)" dir="ltr" value="${esc(d.custom_ad.target_url)}" oninput="state.draft.custom_ad.target_url = this.value.trim(); updateHeaderBadges();" class="w-full min-h-[40px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                 </div>
-
-                <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] text-slate-400">
-                  ملاحظة التدقيق: خيار «إيقاف استقبال المستخدمين الجدد» غير مدعوم في التطبيق الحالي <span dir="ltr" class="font-mono">v1.4.0</span>.
-                </div>
               </div>
 
               <!-- Contact Links -->
@@ -1316,7 +1704,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div class="p-3 rounded-xl bg-[#10182C] border border-slate-800">
-                    <span class="text-slate-400 block">القناة الرسمية (ثابتة في التطبيق):</span>
+                    <span class="text-slate-400 block">القناة الرسمية:</span>
                     <span dir="ltr" class="font-mono-tabular text-sky-400 font-bold">https://t.me/adnan_downloader</span>
                   </div>
                   <div class="p-3 rounded-xl bg-[#10182C] border border-slate-800">
@@ -1339,7 +1727,7 @@
               </div>
 
               <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 leading-relaxed">
-                <strong class="text-slate-200">ملاحظة التدقيق (v1.4.0):</strong> يدعم <span dir="ltr" class="font-mono">control.json</span> مصفوفات المعرّفات فقط. حقول «سبب الحظر» أو «تعطيل الحظر دون مسح القائمة» غير مدعومة حالياً في التطبيق.
+                <strong class="text-slate-200">ملاحظة:</strong> يدعم <span dir="ltr" class="font-mono">public/control.json</span> مصفوفات المعرّفات (<span dir="ltr" class="font-mono">banned_device_ids</span> و <span dir="ltr" class="font-mono">developer_device_ids</span>).
               </div>
 
               <!-- Banned Devices -->
@@ -1395,17 +1783,37 @@
 
         function renderSettings() {
           const hist = getHistory();
+          const rlText =
+            state.rateLimit && state.rateLimit.remaining !== null
+              ? `${state.rateLimit.remaining} / ${state.rateLimit.limit || "?"}${state.rateLimit.resetAt ? " (إعادة تعيين: " + state.rateLimit.resetAt + ")" : ""}`
+              : "غير متاح بعد";
           return `
             <div class="space-y-4">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">الإعدادات وسجل التعديلات والمشروع</h2>
-                <p class="text-xs text-slate-400">قراءة الإعدادات، استعادة النسخ الاحتياطية، وتحميل حزمة المشروع</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">الاتصال والإعدادات وسجل التعديلات</h2>
+                <p class="text-xs text-slate-400">إدارة التوكن للمستودع العام، الفحص، والنسخ الاحتياطية</p>
+              </div>
+
+              <!-- Repository & Verification Card -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">المستودع العام للتحكم:</span>
+                  <a href="${PUBLIC_REPO_URL}" target="_blank" rel="noopener noreferrer" dir="ltr" class="font-mono-tabular text-cyan-300 hover:underline font-bold">${REPO_OWNER}/${REPO_NAME}</a>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">المسار والفرع:</span>
+                  <span dir="ltr" class="font-mono-tabular text-slate-200">${BRANCH} · ${FILE_PATH}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">حصة GitHub API المتبقية:</span>
+                  <span dir="ltr" class="font-mono-tabular text-slate-300">${esc(rlText)}</span>
+                </div>
               </div>
 
               <!-- Quick Actions -->
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="fetchControlFromSource(true)" class="min-h-[46px] px-4 rounded-2xl bg-indigo-600/20 border border-indigo-500/35 text-cyan-300 text-xs font-bold cursor-pointer">
-                  قراءة الإعدادات الحالية وتحديثها
+                  تحديث والتحقق من GitHub
                 </button>
                 <button type="button" onclick="discardDraftChanges()" class="min-h-[46px] px-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer">
                   إلغاء التغييرات غير المنشورة
@@ -1413,24 +1821,33 @@
                 <button type="button" onclick="downloadControlJsonBlob()" class="min-h-[46px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">
                   تنزيل نسخة احتياطية (control.json)
                 </button>
-                <a href="${REPO_ZIP_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 rounded-2xl bg-emerald-600/20 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center">
-                  تحميل ملفات المشروع كاملة ZIP
+                <a href="${PUBLIC_REPO_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 rounded-2xl bg-emerald-600/20 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center">
+                  فتح مستودع الموقع العام
                 </a>
               </div>
 
               <!-- Session & Security -->
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
-                <h3 class="text-sm font-extrabold text-white">الأمان والتوكن (sessionStorage)</h3>
-                <div class="flex items-center gap-2">
-                  <input id="newPatInput" type="password" value="${esc(state.pat)}" dir="ltr" placeholder="تحديث GitHub Fine-Grained PAT..." class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
-                  <button type="button" onclick="updateSessionPat()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ للجلسة</button>
+                <div>
+                  <h3 class="text-sm font-extrabold text-white">توكن GitHub للجلسة (sessionStorage فقط)</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    الصلاحية المطلوبة: <span dir="ltr" class="font-mono text-cyan-300">Fine-grained PAT → adnan-video-site → Contents: Read &amp; Write</span>
+                  </p>
                 </div>
                 <div class="flex items-center gap-2">
+                  <input id="newPatInput" type="password" value="${esc(state.pat)}" dir="ltr" placeholder="أدخل github_pat_... الجديد" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="updateSessionPat()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ وتحقق</button>
+                </div>
+                <button type="button" onclick="disconnectToken(true)" class="w-full min-h-[42px] rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-bold cursor-pointer">
+                  قطع الاتصال ومسح التوكن من الجلسة
+                </button>
+
+                <div class="border-t border-slate-800 pt-3 flex items-center gap-2">
                   <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="12" dir="ltr" placeholder="تغيير رمز القفل المحلي (PIN)..." class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
                   <button type="button" onclick="updateLocalPin()" class="min-h-[42px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">تغيير PIN</button>
                 </div>
                 <button type="button" onclick="logoutAdmin()" class="w-full min-h-[44px] rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">
-                  تسجيل الخروج وإغلاق الجلسة
+                  تسجيل الخروج وقفل اللوحة
                 </button>
               </div>
 
@@ -1539,15 +1956,13 @@
 
         window.updateSessionPat = async function () {
           const val = (document.getElementById("newPatInput").value || "").trim();
+          state.sha = "";
           if (val) {
             sessionStorage.setItem(PAT_SESSION_KEY, val);
             state.pat = val;
             await fetchControlFromSource(true);
           } else {
-            sessionStorage.removeItem(PAT_SESSION_KEY);
-            state.pat = "";
-            render();
-            showToast("تم التبديل إلى وضع المعاينة فقط.");
+            disconnectToken(true);
           }
         };
 
@@ -1587,12 +2002,15 @@
         function render() {
           const root = document.getElementById("sectionRoot");
           if (!root) return;
-          if (state.activeTab === "overview") root.innerHTML = renderOverview();
-          else if (state.activeTab === "messages") root.innerHTML = renderMessages();
-          else if (state.activeTab === "updates") root.innerHTML = renderUpdates();
-          else if (state.activeTab === "control") root.innerHTML = renderControl();
-          else if (state.activeTab === "devices") root.innerHTML = renderDevices();
-          else root.innerHTML = renderSettings();
+          const banner = renderConnectionAlertBanner();
+          let body = "";
+          if (state.activeTab === "overview") body = renderOverview();
+          else if (state.activeTab === "messages") body = renderMessages();
+          else if (state.activeTab === "updates") body = renderUpdates();
+          else if (state.activeTab === "control") body = renderControl();
+          else if (state.activeTab === "devices") body = renderDevices();
+          else body = renderSettings();
+          root.innerHTML = banner + body;
           updateHeaderBadges();
         }
 
