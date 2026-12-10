@@ -1,0 +1,9 @@
+{
+  "name": "adnan-video-site",
+  "private": true,
+  "version": "1.5.0",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

@@ -306,10 +306,23 @@
         const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
         const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${FILE_PATH}`;
         const PUBLIC_REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
+        const DEFAULT_STATS_URL = "https://netlify.app";
 
         const PIN_STORAGE_KEY = "adnan_admin_pin_hash_v1";
         const PAT_SESSION_KEY = "adnan_admin_gh_pat";
         const HISTORY_STORAGE_KEY = "adnan_control_history_v1";
+        const STATS_URL_STORAGE_KEY = "adnan_admin_stats_url_v1";
+
+        function getStatsEndpointUrl() {
+          try {
+            const custom = (localStorage.getItem(STATS_URL_STORAGE_KEY) || "").trim();
+            if (custom) return custom;
+            if (typeof window !== "undefined" && window.location && window.location.hostname.endsWith(".netlify.app")) {
+              return `${window.location.origin}/.netlify/functions/stats`;
+            }
+          } catch {}
+          return DEFAULT_STATS_URL;
+        }
 
         const KNOWN_TOP_KEYS = new Set([
           "app_enabled",
@@ -334,7 +347,7 @@
           maintenance_message: "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
           blocked_countries: [],
           country_block_message: "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
-          latest_version: "1.4.0",
+          latest_version: "1.5.0",
           force_update: false,
           update_message: "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
           apk_url_arm64: "",
@@ -374,6 +387,12 @@
           lastTimestamp: "لم يتم الجلب بعد",
           published: cloneJson(DEFAULT_CONTROL),
           draft: cloneJson(DEFAULT_CONTROL),
+          stats: {
+            loading: false,
+            error: "",
+            data: null,
+            lastFetchedAt: "",
+          },
         };
 
         function cloneJson(v) {
@@ -735,6 +754,7 @@
 
           document.getElementById("lockScreen").classList.add("hidden");
           document.getElementById("adminApp").classList.remove("hidden");
+          fetchLiveStats(false);
           await fetchControlFromSource(false);
         });
 
@@ -858,10 +878,75 @@
           render();
         };
 
+        window.fetchLiveStats = async function (showMessage) {
+          const statsUrl = getStatsEndpointUrl();
+          state.stats.loading = true;
+          state.stats.error = "";
+          if (state.activeTab === "overview") render();
+
+          try {
+            const sep = statsUrl.includes("?") ? "&" : "?";
+            const res = await fetchWithTimeout(`${statsUrl}${sep}t=${Date.now()}`, { cache: "no-store" }, 7000);
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            if (!data || typeof data !== "object" || Array.isArray(data)) {
+              throw new Error("استجابة غير صالحة");
+            }
+            state.stats.data = {
+              onlineNow: Number(data.onlineNow || 0),
+              activeToday: Number(data.activeToday || 0),
+              totalInstalls: Number(data.totalInstalls || 0),
+              downloadsToday: Number(data.downloadsToday || 0),
+              totalDownloads: Number(data.totalDownloads || 0),
+              platforms: data.platforms && typeof data.platforms === "object" ? data.platforms : {},
+              messageViews:
+                data.messageViews && typeof data.messageViews === "object"
+                  ? {
+                      totalUnique: Number(data.messageViews.totalUnique || 0),
+                      byMessage:
+                        data.messageViews.byMessage && typeof data.messageViews.byMessage === "object"
+                          ? data.messageViews.byMessage
+                          : {},
+                    }
+                  : { totalUnique: 0, byMessage: {} },
+              adStats:
+                data.adStats && typeof data.adStats === "object"
+                  ? {
+                      views: Number(data.adStats.views || 0),
+                      clicks: Number(data.adStats.clicks || 0),
+                      byAd:
+                        data.adStats.byAd && typeof data.adStats.byAd === "object"
+                          ? data.adStats.byAd
+                          : {},
+                    }
+                  : { views: 0, clicks: 0, byAd: {} },
+              updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : "",
+            };
+            state.stats.lastFetchedAt = new Date().toLocaleTimeString("ar-EG", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            if (showMessage) {
+              showToast("تم تحديث الإحصائيات المباشرة بنجاح.");
+            }
+          } catch (err) {
+            const detail = err && err.name === "AbortError" ? "انتهت المهلة" : err && err.message ? err.message : "خطأ شبكة";
+            state.stats.error = `تعذر جلب الإحصائيات من (${statsUrl}): ${detail}`;
+            if (showMessage) {
+              showToast("تعذر تحديث الإحصائيات: " + detail, true);
+            }
+          } finally {
+            state.stats.loading = false;
+            render();
+          }
+        };
+
         function validateDraft(cfg) {
           const errors = [];
           if (!cfg.latest_version || !/^\d+\.\d+(\.\d+)?/.test(cfg.latest_version.trim())) {
-            errors.push("رقم أحدث إصدار غير صالح (مثال: 1.4.0).");
+            errors.push("رقم أحدث إصدار غير صالح (مثال: 1.5.0).");
           }
           const urlChecks = [
             ["رابط APK ARM64", cfg.apk_url_arm64],
@@ -1175,7 +1260,7 @@
               <div class="rounded-3xl bg-[#060913] border border-slate-700 p-5 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-sm font-extrabold text-white">تحديث جديد متاح</span>
-                  <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-cyan-300 font-mono-tabular text-xs font-bold">v1.4.0 → v${esc(d.latest_version)}</span>
+                  <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-cyan-300 font-mono-tabular text-xs font-bold">v1.5.0 → v${esc(d.latest_version)}</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${esc(d.update_message)}</p>
                 <div class="flex items-center gap-2">
@@ -1372,6 +1457,131 @@
         }
 
         // ==================== RENDER SECTIONS ====================
+        function fmtNum(n) {
+          return Number.isFinite(Number(n)) ? Number(n).toLocaleString("en-US") : "—";
+        }
+
+        function renderLiveStatsCard() {
+          const st = state.stats;
+          const sd = st.data;
+          const platformEntries = sd && sd.platforms
+            ? Object.entries(sd.platforms).sort((a, b) => Number(b[1]) - Number(a[1]))
+            : [];
+          const totalPlatDownloads = platformEntries.reduce((acc, [, v]) => acc + Number(v || 0), 0);
+
+          return `
+            <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${sd ? "bg-emerald-400" : "bg-slate-500"} opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${sd ? "bg-emerald-500" : "bg-slate-500"}"></span>
+                    </span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white truncate">الإحصائيات المباشرة</h2>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+                    ${
+                      st.lastFetchedAt
+                        ? `آخر تحديث: ${esc(st.lastFetchedAt)}`
+                        : "عدادات خصوصية خفيفة عبر Netlify Blobs"
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onclick="fetchLiveStats(true)"
+                  ${st.loading ? "disabled" : ""}
+                  class="min-h-[38px] px-3.5 rounded-xl bg-indigo-600/20 border border-indigo-500/35 hover:bg-indigo-600/30 text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 shrink-0"
+                >
+                  <span>${st.loading ? "جارٍ التحديث..." : "تحديث الأرقام"}</span>
+                </button>
+              </div>
+
+              ${
+                st.error
+                  ? `<div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 space-y-1.5">
+                      <p class="font-bold text-amber-300">تعذر جلب الإحصائيات المباشرة</p>
+                      <p class="text-[11px] leading-relaxed">${esc(st.error)}</p>
+                      <div class="flex items-center gap-2 pt-0.5">
+                        <button type="button" onclick="fetchLiveStats(true)" class="min-h-[32px] px-2.5 rounded-lg bg-amber-500/20 text-amber-100 text-[11px] font-bold cursor-pointer">إعادة المحاولة</button>
+                        <button type="button" onclick="switchTab('settings')" class="min-h-[32px] px-2.5 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold cursor-pointer">ضبط رابط Netlify</button>
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">متصل الآن (آخر 5 د)</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-emerald-300 mt-0.5">${sd ? fmtNum(sd.onlineNow) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">نشط اليوم</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.activeToday) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">إجمالي التثبيتات</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-white mt-0.5">${sd ? fmtNum(sd.totalInstalls) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">تحميلات اليوم</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-indigo-300 mt-0.5">${sd ? fmtNum(sd.downloadsToday) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">إجمالي التحميلات</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-violet-300 mt-0.5">${sd ? fmtNum(sd.totalDownloads) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">مشاهدات الرسائل</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-amber-300 mt-0.5">${sd ? fmtNum(sd.messageViews.totalUnique) : "—"}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
+                  <p class="text-xs font-bold text-slate-200">توزيع المنصات</p>
+                  ${
+                    platformEntries.length === 0
+                      ? `<p class="text-[11px] text-slate-400">لا توجد بيانات تحميل مسجلة بعد.</p>`
+                      : `<div class="space-y-1.5">
+                          ${platformEntries
+                            .map(([plat, count]) => {
+                              const pct = totalPlatDownloads > 0 ? Math.round((Number(count) / totalPlatDownloads) * 100) : 0;
+                              return `
+                                <div class="space-y-0.5">
+                                  <div class="flex items-center justify-between text-[11px]">
+                                    <span dir="ltr" class="font-mono-tabular text-slate-200 font-semibold">${esc(plat)}</span>
+                                    <span dir="ltr" class="font-mono-tabular text-cyan-300 font-bold">${fmtNum(count)} (${pct}%)</span>
+                                  </div>
+                                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400" style="width:${pct}%"></div>
+                                  </div>
+                                </div>`;
+                            })
+                            .join("")}
+                        </div>`
+                  }
+                </div>
+
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
+                  <p class="text-xs font-bold text-slate-200">تفاعل البانر الإعلاني (custom_ad)</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-xl bg-[#0B1120] border border-slate-800 p-2.5">
+                      <p class="text-[10px] text-slate-400">المشاهدات الفريدة</p>
+                      <p dir="ltr" class="text-base font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.adStats.views) : "—"}</p>
+                    </div>
+                    <div class="rounded-xl bg-[#0B1120] border border-slate-800 p-2.5">
+                      <p class="text-[10px] text-slate-400">النقرات الفريدة</p>
+                      <p dir="ltr" class="text-base font-extrabold font-mono-tabular text-emerald-300 mt-0.5">${sd ? fmtNum(sd.adStats.clicks) : "—"}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         function renderOverview() {
           const d = state.draft;
           const hasApk64 = Boolean(sanitizeHttpUrl(d.apk_url_arm64));
@@ -1381,6 +1591,8 @@
 
           return `
             <div class="space-y-4">
+              ${renderLiveStatsCard()}
+
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -1534,7 +1746,17 @@
                         <article class="rounded-2xl bg-[#0B1120] border border-slate-800 p-4 space-y-2.5">
                           <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                              <span dir="ltr" class="inline-block font-mono-tabular text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300 mb-1">${esc(m.id)}</span>
+                              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span dir="ltr" class="inline-block font-mono-tabular text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${esc(m.id)}</span>
+                                ${
+                                  state.stats.data &&
+                                  state.stats.data.messageViews &&
+                                  state.stats.data.messageViews.byMessage &&
+                                  state.stats.data.messageViews.byMessage[m.id] !== undefined
+                                    ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono-tabular">${fmtNum(state.stats.data.messageViews.byMessage[m.id])} مشاهدة</span>`
+                                    : ""
+                                }
+                              </div>
                               <h3 class="text-sm font-extrabold text-white">${esc(m.title)}</h3>
                             </div>
                             ${m.date ? `<span dir="ltr" class="font-mono-tabular text-[11px] text-slate-400 shrink-0">${esc(m.date)}</span>` : ""}
@@ -1580,7 +1802,7 @@
 
                 <div>
                   <label class="block text-xs font-bold text-slate-300 mb-1">رقم أحدث إصدار (latest_version)</label>
-                  <input id="inpVersion" type="text" value="${esc(d.latest_version)}" oninput="state.draft.latest_version = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="1.4.0" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular" />
+                  <input id="inpVersion" type="text" value="${esc(d.latest_version)}" oninput="state.draft.latest_version = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="1.5.0" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular" />
                 </div>
 
                 <div>
@@ -1851,6 +2073,23 @@
                 </button>
               </div>
 
+              <!-- Netlify Stats URL Config -->
+              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-white">رابط دالة الإحصائيات المباشرة (Netlify Function)</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    الافتراضي: <span dir="ltr" class="font-mono text-cyan-300">${esc(DEFAULT_STATS_URL)}</span> (أو <span dir="ltr" class="font-mono">https://site-name.netlify.app/.netlify/functions/stats</span>)
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="statsEndpointInput" type="url" value="${esc(getStatsEndpointUrl())}" dir="ltr" placeholder="${esc(DEFAULT_STATS_URL)}" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
+                  <button type="button" onclick="saveStatsEndpointUrl()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ</button>
+                </div>
+                <button type="button" onclick="resetStatsEndpointUrl()" class="w-full min-h-[38px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                  استعادة الرابط الافتراضي
+                </button>
+              </div>
+
               <!-- History & Rollback -->
               <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1997,6 +2236,24 @@
           localStorage.removeItem(HISTORY_STORAGE_KEY);
           render();
           showToast("تم مسح سجل النسخ المحلي.");
+        };
+
+        window.saveStatsEndpointUrl = function () {
+          const val = (document.getElementById("statsEndpointInput").value || "").trim();
+          const safe = sanitizeHttpUrl(val);
+          if (!safe) {
+            showToast("أدخل رابط HTTP/HTTPS صحيح لدالة Netlify.", true);
+            return;
+          }
+          localStorage.setItem(STATS_URL_STORAGE_KEY, safe);
+          showToast("تم حفظ رابط الإحصائيات وجارٍ التحديث...");
+          fetchLiveStats(true);
+        };
+
+        window.resetStatsEndpointUrl = function () {
+          localStorage.removeItem(STATS_URL_STORAGE_KEY);
+          showToast("تمت استعادة رابط الإحصائيات الافتراضي.");
+          fetchLiveStats(false);
         };
 
         function render() {
