@@ -6,8 +6,8 @@
   "latest_version": "1.4.0",
   "force_update": false,
   "update_message": "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
-  "apk_url_arm64": "",
-  "apk_url_arm32": "",
+  "apk_url_arm64": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.4.0/Adnan-Video-arm64-v8a.apk",
+  "apk_url_arm32": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.4.0/Adnan-Video-armeabi-v7a.apk",
   "inbox_messages": [
     {
       "id": "msg_01",
