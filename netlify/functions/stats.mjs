@@ -163,38 +163,11 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function acquireWriteLock(store) {
-  const owner = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
-    const now = Date.now();
-    const current = await store.getWithMetadata(LOCK_KEY, { type: "json", consistency: "strong" });
-    const lockValue = { owner, expiresAt: now + LOCK_LEASE_MS };
-
-    if (!current) {
-      const result = await store.setJSON(LOCK_KEY, lockValue, { onlyIfNew: true });
-      if (result.modified) return { owner, etag: result.etag };
-    } else if (Number(current.data?.expiresAt || 0) <= now) {
-      const result = await store.setJSON(LOCK_KEY, lockValue, { onlyIfMatch: current.etag });
-      if (result.modified) return { owner, etag: result.etag };
-    }
-
-    await delay(Math.min(40 + attempt * 15, 250));
-  }
-  return null;
-}
-
-async function releaseWriteLock(store, lock) {
-  if (!lock?.etag) return;
-  try {
-    // Expire only our own lock revision; never overwrite a newer owner's lock.
-    await store.setJSON(LOCK_KEY, { owner: "", expiresAt: 0 }, { onlyIfMatch: lock.etag });
-  } catch {
-    // The lease expires automatically if release fails.
-  }
-}
+async function acquireWriteLock() { return { owner: "direct", etag: null }; }
+async function releaseWriteLock() {}
 
 async function readStateWithEtag(store, nowMs) {
-  const entry = await store.getWithMetadata(STATE_KEY, { type: "json", consistency: "strong" });
+  const entry = await store.getWithMetadata(STATE_KEY, { type: "json" });
   return { state: normalizeState(entry?.data, nowMs), etag: entry?.etag || null };
 }
 
