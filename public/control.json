@@ -3,11 +3,11 @@
   "maintenance_message": "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
   "blocked_countries": [],
   "country_block_message": "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
-  "latest_version": "1.5.0",
+  "latest_version": "1.5.1",
   "force_update": false,
   "update_message": "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
-  "apk_url_arm64": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.5.0/Adnan-Video-arm64-v8a.apk",
-  "apk_url_arm32": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.5.0/Adnan-Video-armeabi-v7a.apk",
+  "apk_url_arm64": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.5.1/Adnan-Video-arm64-v8a.apk",
+  "apk_url_arm32": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.5.1/Adnan-Video-armeabi-v7a.apk",
   "inbox_messages": [
     {
       "id": "msg_03",
