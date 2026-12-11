@@ -105,7 +105,7 @@
         </div>
       </section>
 
-      <!-- Sync Failure Banner (Shown only when fetching public/control.json fails) -->
+      <!-- Sync Failure Banner (Shown only when fetching public/public/control.json fails) -->
       <section id="syncErrorBanner" class="hidden max-w-5xl mx-auto px-4 pt-4">
         <div class="rounded-2xl bg-rose-500/10 border border-rose-500/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-2.5">
@@ -431,7 +431,7 @@
     <script>
       (function () {
         const RAW_CONTROL_URL =
-          "/control.json";
+          "/public/control.json";
 
         const FALLBACK_CONTROL = {
           app_enabled: true,
