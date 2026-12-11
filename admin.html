@@ -312,6 +312,8 @@
         const PAT_SESSION_KEY = "adnan_admin_gh_pat";
         const HISTORY_STORAGE_KEY = "adnan_control_history_v1";
         const STATS_URL_STORAGE_KEY = "adnan_admin_stats_url_v1";
+        let statsRefreshTimer = null;
+        let statsRequestInFlight = false;
 
         function getStatsEndpointUrl() {
           try {
@@ -754,6 +756,7 @@
 
           document.getElementById("lockScreen").classList.add("hidden");
           document.getElementById("adminApp").classList.remove("hidden");
+          startStatsAutoRefresh();
           fetchLiveStats(false);
           await fetchControlFromSource(false);
         });
@@ -879,6 +882,8 @@
         };
 
         window.fetchLiveStats = async function (showMessage) {
+          if (statsRequestInFlight) return;
+          statsRequestInFlight = true;
           const statsUrl = getStatsEndpointUrl();
           state.stats.loading = true;
           state.stats.error = "";
@@ -939,9 +944,29 @@
             }
           } finally {
             state.stats.loading = false;
+            statsRequestInFlight = false;
             render();
           }
         };
+
+        function startStatsAutoRefresh() {
+          if (statsRefreshTimer) window.clearInterval(statsRefreshTimer);
+          statsRefreshTimer = window.setInterval(() => {
+            const appRoot = document.getElementById("adminApp");
+            const isUnlocked = appRoot && !appRoot.classList.contains("hidden");
+            if (isUnlocked && document.visibilityState === "visible" && !statsRequestInFlight) {
+              void window.fetchLiveStats(false);
+            }
+          }, 30000);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          const appRoot = document.getElementById("adminApp");
+          const isUnlocked = appRoot && !appRoot.classList.contains("hidden");
+          if (isUnlocked && document.visibilityState === "visible" && !statsRequestInFlight) {
+            void window.fetchLiveStats(false);
+          }
+        });
 
         function validateDraft(cfg) {
           const errors = [];
