@@ -1,4 +1,4 @@
-/public/control.json
+/*
   Access-Control-Allow-Origin: *
-  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
-  Cache-Control: no-cache, no-store, must-revalidate
+  Access-Control-Allow-Methods: GET, POST, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
