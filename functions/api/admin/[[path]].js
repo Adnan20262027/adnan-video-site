@@ -56,10 +56,10 @@ export async function onRequest({ request, env, params }) {
     const supplied = String(body.password || "");
     if (supplied.length < 10 || supplied !== env.ADMIN_PASSWORD) return response({ error: "كلمة المرور غير صحيحة" }, 401);
     const session = await createSession(env.ADMIN_SESSION_SECRET);
-    return response({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=${session}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=${SESSION_SECONDS}` });
+    return response({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=${session}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_SECONDS}` });
   }
   if (action === "logout" && request.method === "POST") {
-    return response({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0` });
+    return response({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0` });
   }
   if (action === "session" && request.method === "GET") {
     return response({ authenticated: await isValidAdminSession(request, env.ADMIN_SESSION_SECRET) });
