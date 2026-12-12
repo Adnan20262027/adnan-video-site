@@ -1,62 +1,31 @@
-# Adnan Video — الموقع الرسمي ولوحة التحكم (`adnan-video-site`)
+<div align="center">
 
-هذا المستودع العام (`Adnan20262027/adnan-video-site`) هو **مصدر الحقيقة الوحيد (Single Source of Truth)** لملف التحكم عن بُعد، والموقع الرسمي لتحميل التطبيق، ولوحة الإدارة الشخصية لتطبيق **Adnan Video**.
+# Adnan Video Downloader
+### تحميل سريع، مشاهدة مرنة، وتجربة نظيفة بلا إعلانات
 
-> **تنبيه معماري:** المستودع الخاص للتطبيق (`Adnan20262027/adnan-video`) منفصل تماماً عن هذا المستودع العام. لا تربط `admin.html` أو `index.html` بالمستودع الخاص.
+[![الموقع الرسمي](https://shields.io)](https://dpdns.org)
+[![قناة تليجرام](https://shields.io)](https://t.me)
+[![الدعم الفني](https://shields.io)](https://t.me)
 
----
-
-## هيكل الملفات في هذا المستودع (`main`)
-
-| المسار داخل المستودع | الوظيفة |
-| --- | --- |
-| `index.html` | الموقع الرسمي العام لتحميل تطبيق الأندرويد وعرض حالة الإصدار والإعلانات |
-| `admin.html` | لوحة الإدارة الشخصية العربية (RTL) لقراءة وتعديل `public/control.json` عبر GitHub API |
-| `public/control.json` | ملف التحكم الموحد الذي يقرأه التطبيق والموقع وتديره لوحة الإدارة |
-| `README.md` | دليل النشر وإعداد GitHub Pages وتوكن الإدارة |
-| `CHANGELOG.md` | سجل الإصلاحات والتغييرات لملفات الموقع ولوحة الإدارة |
+</div>
 
 ---
 
-## تفعيل GitHub Pages
+## عن التطبيق
+**Adnan Video** هو تطبيق أندرويد متكامل لتحميل مقاطع الفيديو والصوتيات من مختلف المنصات بجودات متعددة تصل إلى **4K**، صُمم ليوفر سرعة عالية واستقراراً في التحميل حتى مع ضعف أو تقطع الاتصال بالإنترنت.
 
-1. افتح إعدادات المستودع `Adnan20262027/adnan-video-site` ← **Settings** ← **Pages**.
-2. تحت **Build and deployment** ← **Source**: اختر **Deploy from a branch**.
-3. اختر الفرع **`main`** والمجلد **`/ (root)`** ثم اضغط **Save**.
-4. بعد النشر يصبح الرابط المباشر:
-   - الموقع الرسمي: `https://adnan20262027.github.io/adnan-video-site/`
-   - لوحة الإدارة: `https://adnan20262027.github.io/adnan-video-site/admin.html`
-   - رابط `control.json` الخام: `https://raw.githubusercontent.com/Adnan20262027/adnan-video-site/main/public/control.json`
+## أبرز المميزات
+- **تحميل سريع ومستقر:** دعم التحميل المتعدد مع إمكانية الإيقاف المؤقت والاستئناف من نفس نقطة التوقف دون ضياع البيانات.
+- **تعدد الجودات والصيغ:** خيارات مرنة لتحميل الفيديو بجودات من 144p حتى 4K، أو استخراج الصوت بصيغ MP3 و M4A بجودة عالية.
+- **متصفح مدمج ذكي:** يكتشف روابط الوسائط تلقائياً أثناء التصفح لتتمكن من تحميلها بنقرة واحدة.
+- **مشغّل فيديو عائم (PiP):** إمكانية تشغيل الفيديوهات في نافذة عائمة فوق التطبيقات الأخرى مع حفظ موضع المشاهدة تلقائياً.
+- **تجربة نظيفة:** واجهة عربية وإنجليزية سهلة الاستخدام وخالية تماماً من الإعلانات المزعجة.
 
----
+## التحميل المباشر (Android v1.6.0)
+- **الموقع الرسمي:** [adnanvideo.dpdns.org](https://dpdns.org)
+- **نسخة الهواتف الحديثة (64-bit / arm64-v8a):** [تحميل APK مباشر](https://dpdns.org)
+- **نسخة الهواتف القديمة (32-bit / armeabi-v7a):** [تحميل APK مباشر](https://dpdns.org)
 
-## إعداد GitHub Fine-Grained Personal Access Token (للإدارة)
-
-للتعديل والنشر من `admin.html`:
-
-1. افتح **GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
-2. اضغط **Generate new token**.
-3. تحت **Repository access** اختر **Only select repositories** وحدد **`Adnan20262027/adnan-video-site`** فقط.
-4. تحت **Repository permissions** امنح الحد الأدنى المطلوب فقط:
-   - **Contents:** `Read and write`
-   - اترك باقي الصلاحيات `No access`.
-5. انسخ التوكن وأدخله يدوياً في حقل `GitHub Fine-Grained PAT` داخل شاشة الدخول في `admin.html` (أو من تبويب **الإعدادات ← توكن GitHub للجلسة**).
-
-> **الأمان:** لا تقم أبداً بكتابة التوكن داخل أي ملف HTML/JS/JSON. التوكن يُحفظ داخل `sessionStorage` للجلسة الحالية فقط ويمكن مسحه فوراً عبر زر **«مسح التوكن»** أو **«تسجيل الخروج»**.
-> قفل `PIN` في `admin.html` هو قفل راحة محلي في متصفحك فقط، وليس مصادقة خادم قوية.
-
----
-
-## ملاحظة حول تطبيق الأندرويد (`VITE_CONTROL_URL`)
-
-- يقرأ تطبيق الأندرويد ملف التحكم من `GITHUB_RAW_CONTROL_URL` في `src/services/remoteControl.ts` مع دعم تجاوز اختياري وقت البناء عبر `VITE_CONTROL_URL`.
-- تأكد قبل إصدار أي ملف APK جديد من أن `src/services/remoteControl.ts` في المستودع الخاص `adnan-video` يشير إلى:
-  `https://raw.githubusercontent.com/Adnan20262027/adnan-video-site/main/public/control.json`
-  (أو مرّر الرابط عبر `VITE_CONTROL_URL` أثناء البناء).
-
----
-
-## القنوات الرسمية
-
-- **القناة الرسمية:** [@adnan_downloader](https://t.me/adnan_downloader)
-- **الدعم الفني:** [@L55056](https://t.me/L55056)
+## التواصل والمتابعة
+- **القناة الرسمية للتحديثات:** [@adnan_downloader](https://t.me)
+- **التواصل المباشر والدعم:** [@L55056](https://t.me)
