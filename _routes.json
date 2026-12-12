@@ -2,7 +2,8 @@
   "version": 1,
   "include": [
     "/.netlify/functions/stats",
-    "/api/admin/*"
+    "/api/admin/*",
+    "/download/*"
   ],
   "exclude": []
 }
