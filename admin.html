@@ -6,6 +6,11 @@
     <title>لوحة إدارة Adnan Video — التحكم الشخصي</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#060913" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/pwa-icon.svg" type="image/svg+xml" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -38,98 +43,24 @@
     </style>
   </head>
   <body class="bg-[#060913] text-slate-100 antialiased min-h-screen selection:bg-indigo-500/30">
-    <!-- ==================== PIN LOCK / AUTH SCREEN ==================== -->
+    <!-- ==================== SECURE SERVER LOGIN ==================== -->
     <div id="lockScreen" class="min-h-screen flex items-center justify-center p-4">
       <div class="w-full max-w-md rounded-3xl bg-[#0B1120] border border-slate-800 p-6 shadow-2xl space-y-5">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[2px] shrink-0">
-            <div class="w-full h-full rounded-[14px] bg-[#0B1120] flex items-center justify-center">
-              <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold text-white">لوحة تحكم Adnan Video</h1>
-            <p class="text-xs text-slate-400">
-              المستودع العام: <span dir="ltr" class="font-mono-tabular text-cyan-400">Adnan20262027/adnan-video-site</span>
-            </p>
-          </div>
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[2px] shrink-0"><div class="w-full h-full rounded-[14px] bg-[#0B1120] flex items-center justify-center"><svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div></div>
+          <div><h1 class="text-lg font-extrabold text-white">لوحة تحكم Adnan Video</h1><p class="text-xs text-slate-400">دخول آمن · adnanvideo.dpdns.org</p></div>
         </div>
-
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200/90 leading-relaxed space-y-1">
-          <strong class="block text-amber-300">تنبيه أمني وصلاحيات التوكن:</strong>
-          <p>
-            رمز PIN المحلي هو قفل راحة على متصفح هاتفك فقط (<span dir="ltr" class="font-mono">localStorage</span> SHA-256) وليس مصادقة خادم قوية.
-          </p>
-          <p>
-            الحماية الحقيقية للنشر تتم عبر <strong class="text-amber-100">GitHub Fine-grained PAT</strong> مقيّد بمستودع <span dir="ltr" class="font-mono">adnan-video-site</span> فقط وبصلاحية <span dir="ltr" class="font-mono">Contents: Read and write</span>، ويُحفظ حصراً في <span dir="ltr" class="font-mono">sessionStorage</span> للجلسة الحالية.
-          </p>
+        <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-100/90 leading-relaxed space-y-1">
+          <strong class="block text-emerald-300">حماية من تسريب التوكن</strong>
+          <p>لن تحتاج إلى نسخ GitHub Token أو لصقه. التوكن محفوظ كـ Secret على Cloudflare ولا يصل إلى المتصفح.</p>
+          <p>تأكد من تعيين ADMIN_PASSWORD وADMIN_SESSION_SECRET وGITHUB_TOKEN في Cloudflare Pages.</p>
         </div>
-
         <form id="authForm" class="space-y-4">
-          <div>
-            <label for="pinInput" id="pinLabel" class="block text-xs font-bold text-slate-200 mb-1.5">
-              أدخل رمز القفل المحلي (PIN)
-            </label>
-            <input
-              id="pinInput"
-              type="password"
-              inputmode="numeric"
-              minlength="4"
-              maxlength="12"
-              required
-              autocomplete="off"
-              placeholder="مثال: 4 إلى 8 أرقام"
-              dir="ltr"
-              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <div id="pinConfirmWrap" class="hidden">
-            <label for="pinConfirmInput" class="block text-xs font-bold text-slate-200 mb-1.5">
-              تأكيد رمز القفل الجديد (PIN)
-            </label>
-            <input
-              id="pinConfirmInput"
-              type="password"
-              inputmode="numeric"
-              minlength="4"
-              maxlength="12"
-              autocomplete="off"
-              placeholder="أعد كتابة الرمز للتأكيد"
-              dir="ltr"
-              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5 gap-2">
-              <label for="patInput" class="text-xs font-bold text-slate-200">
-                GitHub Fine-Grained PAT (للنشر المباشر)
-              </label>
-              <span dir="ltr" class="text-[11px] font-mono-tabular text-cyan-400">adnan-video-site</span>
-            </div>
-            <input
-              id="patInput"
-              type="password"
-              autocomplete="off"
-              placeholder="github_pat_... (اتركه فارغاً للمعاينة فقط)"
-              dir="ltr"
-              class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
+          <div><label for="adminPasswordInput" class="block text-xs font-bold text-slate-200 mb-1.5">كلمة مرور لوحة التحكم</label><input id="adminPasswordInput" type="password" minlength="10" required autocomplete="current-password" placeholder="أدخل كلمة المرور" dir="ltr" class="w-full min-h-[48px] px-3.5 rounded-2xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular focus:outline-none focus:border-indigo-500" /></div>
           <p id="authError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
-
-          <button
-            type="submit"
-            class="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition cursor-pointer"
-          >
-            فتح لوحة التحكم
-          </button>
+          <button type="submit" class="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-bold shadow-lg cursor-pointer">تسجيل الدخول الآمن</button>
         </form>
+        <p class="text-[10px] text-slate-500 text-center">جلسة محمية تنتهي تلقائياً بعد 12 ساعة.</p>
       </div>
     </div>
 
@@ -180,10 +111,10 @@
               type="button"
               id="headerDisconnectBtn"
               onclick="disconnectToken(true)"
-              title="قطع الاتصال ومسح التوكن"
+              title="تسجيل الخروج"
               class="hidden min-h-[40px] px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 hover:bg-amber-500/20 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
-              <span class="hidden sm:inline">مسح التوكن</span>
+              <span class="hidden sm:inline">خروج</span>
               <span class="sm:hidden">فصل</span>
             </button>
 
@@ -279,7 +210,7 @@
             🌐 فتح الموقع الرسمي (index.html)
           </a>
           <button type="button" onclick="disconnectToken(true); closeDrawer();" class="w-full min-h-[42px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-300 cursor-pointer">
-            🔌 قطع الاتصال ومسح التوكن
+            🔌 قطع الاتصال وخروج
           </button>
           <button type="button" onclick="logoutAdmin()" class="w-full min-h-[42px] px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 cursor-pointer">
             🔒 تسجيل الخروج والقفل
@@ -303,27 +234,19 @@
         const REPO_NAME = "adnan-video-site";
         const FILE_PATH = "public/control.json";
         const BRANCH = "main";
-        const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
-        const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${FILE_PATH}`;
+        const API_URL = "/api/admin/control";
+        const RAW_URL = "https://adnanvideo.dpdns.org/public/control.json";
         const PUBLIC_REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
-        const DEFAULT_STATS_URL = "https://adnan-video-site.netlify.app/.netlify/functions/stats";
+        const DEFAULT_STATS_URL = "https://adnanvideo.dpdns.org/.netlify/functions/stats";
 
-        const PIN_STORAGE_KEY = "adnan_admin_pin_hash_v1";
-        const PAT_SESSION_KEY = "adnan_admin_gh_pat";
+        const ADMIN_API = "/api/admin";
         const HISTORY_STORAGE_KEY = "adnan_control_history_v1";
         const STATS_URL_STORAGE_KEY = "adnan_admin_stats_url_v1";
         let statsRefreshTimer = null;
         let statsRequestInFlight = false;
 
         function getStatsEndpointUrl() {
-          try {
-            const custom = (localStorage.getItem(STATS_URL_STORAGE_KEY) || "").trim();
-            if (custom) return custom;
-            if (typeof window !== "undefined" && window.location && ((window.location.hostname.endsWith(".netlify.app") || window.location.hostname.endsWith(".pages.dev")) || window.location.hostname.endsWith(".pages.dev"))) {
-              return `${window.location.origin}/.netlify/functions/stats`;
-            }
-          } catch {}
-          return DEFAULT_STATS_URL;
+          return "https://adnanvideo.dpdns.org/.netlify/functions/stats";
         }
 
         const KNOWN_TOP_KEYS = new Set([
@@ -332,6 +255,8 @@
           "blocked_countries",
           "country_block_message",
           "latest_version",
+          "blocked_versions",
+          "blocked_version_message",
           "force_update",
           "update_message",
           "apk_url_arm64",
@@ -349,7 +274,9 @@
           maintenance_message: "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
           blocked_countries: [],
           country_block_message: "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
-          latest_version: "1.5.0",
+          latest_version: "1.5.2",
+          blocked_versions: [],
+          blocked_version_message: "تم تعطيل هذا الإصدار. للاستمرار في استخدام التطبيق، يرجى تثبيت أحدث تحديث.",
           force_update: false,
           update_message: "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
           apk_url_arm64: "",
@@ -380,7 +307,7 @@
 
         let state = {
           activeTab: "overview",
-          pat: sessionStorage.getItem(PAT_SESSION_KEY) || "",
+          authenticated: false,
           sha: "",
           connectionStatus: "idle", // "idle" | "checking" | "connected" | "readonly" | "error"
           connectionError: "",
@@ -481,6 +408,8 @@
               typeof src.latest_version === "string" && src.latest_version.trim()
                 ? src.latest_version.trim()
                 : d.latest_version,
+            blocked_versions: Array.isArray(src.blocked_versions) ? Array.from(new Set(src.blocked_versions.map((v) => String(v || "").trim()).filter(Boolean))).slice(0, 100) : [],
+            blocked_version_message: typeof src.blocked_version_message === "string" && src.blocked_version_message.trim() ? src.blocked_version_message.trim() : d.blocked_version_message,
             force_update: Boolean(src.force_update),
             update_message:
               typeof src.update_message === "string" && src.update_message.trim()
@@ -547,21 +476,6 @@
           return new TextDecoder("utf-8").decode(bytes);
         }
 
-        async function hashPin(pin) {
-          const text = "adnan_pin_salt_v1::" + pin;
-          if (window.crypto && window.crypto.subtle) {
-            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-            return Array.from(new Uint8Array(buf))
-              .map((b) => b.toString(16).padStart(2, "0"))
-              .join("");
-          }
-          let h = 2166136261;
-          for (let i = 0; i < text.length; i++) {
-            h ^= text.charCodeAt(i);
-            h = Math.imul(h, 16777619);
-          }
-          return "fnv_" + (h >>> 0).toString(16);
-        }
 
         let toastTimer = null;
         function showToast(msg, isError) {
@@ -603,7 +517,7 @@
         function formatGitHubError(status, errJson, rateLimit) {
           const apiMsg = errJson && errJson.message ? String(errJson.message) : "";
           if (status === 401) {
-            return "رمز التوكن غير صالح أو منتهي الصلاحية (401). أدخل Fine-grained PAT صحيحاً.";
+            return "انتهت صلاحية جلسة الدخول أو لم تعد صالحة. سجل الدخول مجدداً.";
           }
           if (status === 403) {
             if (rateLimit && rateLimit.remaining === 0) {
@@ -643,14 +557,14 @@
           const sub = document.getElementById("headerModeSub");
           const discBtn = document.getElementById("headerDisconnectBtn");
           if (dirty) dirty.classList.toggle("hidden", !isDirty());
-          if (discBtn) discBtn.classList.toggle("hidden", !state.pat);
+          if (discBtn) discBtn.classList.toggle("hidden", !state.authenticated);
 
           if (sub) {
             if (state.connectionStatus === "checking") {
               sub.textContent = `جارٍ التحقق من ${REPO_OWNER}/${REPO_NAME}...`;
               sub.className = "text-[11px] text-cyan-300 truncate";
-            } else if (state.pat && state.connectionStatus === "connected") {
-              sub.textContent = `موثّق بـ GitHub API (${REPO_NAME}) · ${state.lastTimestamp}`;
+            } else if (state.authenticated && state.connectionStatus === "connected") {
+              sub.textContent = `جلسة خادم آمنة (${REPO_NAME}) · ${state.lastTimestamp}`;
               sub.className = "text-[11px] text-emerald-300 truncate";
             } else if (state.connectionStatus === "error") {
               sub.textContent = `تعذر الاتصال (${state.lastHttpStatus || "شبكة"}) · ${REPO_NAME}`;
@@ -697,186 +611,67 @@
           localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
         }
 
-        // ==================== AUTH & LOCK SCREEN ====================
+        // ==================== SERVER AUTHENTICATION ====================
         function initAuthUi() {
-          const hasPin = Boolean(localStorage.getItem(PIN_STORAGE_KEY));
-          const pinLabel = document.getElementById("pinLabel");
-          const confirmWrap = document.getElementById("pinConfirmWrap");
-          const patInput = document.getElementById("patInput");
-          if (pinLabel) {
-            pinLabel.textContent = hasPin
-              ? "أدخل رمز القفل المحلي (PIN)"
-              : "إعداد أولي: أنشئ رمز قفل محلي (PIN)";
-          }
-          if (confirmWrap) confirmWrap.classList.toggle("hidden", hasPin);
-          if (patInput) patInput.value = state.pat || "";
+          const input = document.getElementById("adminPasswordInput");
+          if (input) input.value = "";
         }
 
         document.getElementById("authForm").addEventListener("submit", async function (e) {
           e.preventDefault();
           const errBox = document.getElementById("authError");
           errBox.classList.add("hidden");
-
-          const pin = (document.getElementById("pinInput").value || "").trim();
-          const confirmPin = (document.getElementById("pinConfirmInput").value || "").trim();
-          const pat = (document.getElementById("patInput").value || "").trim();
-          const existingHash = localStorage.getItem(PIN_STORAGE_KEY);
-
-          if (pin.length < 4) {
-            errBox.textContent = "يجب أن يكون رمز القفل 4 أحرف/أرقام على الأقل.";
+          const password = (document.getElementById("adminPasswordInput").value || "");
+          try {
+            const res = await fetchWithTimeout(`${ADMIN_API}/login`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              credentials: "same-origin", body: JSON.stringify({ password }),
+            }, 10000);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            state.authenticated = true;
+            state.sha = "";
+            state.connectionStatus = "checking";
+            document.getElementById("lockScreen").classList.add("hidden");
+            document.getElementById("adminApp").classList.remove("hidden");
+            document.getElementById("adminPasswordInput").value = "";
+            startStatsAutoRefresh();
+            fetchLiveStats(false);
+            await fetchControlFromSource(false);
+          } catch (err) {
+            errBox.textContent = err && err.message ? err.message : "تعذر تسجيل الدخول";
             errBox.classList.remove("hidden");
-            return;
           }
-
-          const hashed = await hashPin(pin);
-          if (!existingHash) {
-            if (pin !== confirmPin) {
-              errBox.textContent = "رمزا القفل غير متطابقين.";
-              errBox.classList.remove("hidden");
-              return;
-            }
-            localStorage.setItem(PIN_STORAGE_KEY, hashed);
-          } else if (hashed !== existingHash) {
-            errBox.textContent = "رمز القفل (PIN) غير صحيح.";
-            errBox.classList.remove("hidden");
-            return;
-          }
-
-          if (pat) {
-            sessionStorage.setItem(PAT_SESSION_KEY, pat);
-            state.pat = pat;
-          } else {
-            sessionStorage.removeItem(PAT_SESSION_KEY);
-            state.pat = "";
-          }
-          state.sha = "";
-          state.connectionStatus = "idle";
-          state.connectionError = "";
-          state.lastHttpStatus = null;
-
-          document.getElementById("lockScreen").classList.add("hidden");
-          document.getElementById("adminApp").classList.remove("hidden");
-          startStatsAutoRefresh();
-          fetchLiveStats(false);
-          await fetchControlFromSource(false);
         });
 
-        window.disconnectToken = function (shouldRefetchReadonly) {
-          sessionStorage.removeItem(PAT_SESSION_KEY);
-          state.pat = "";
-          state.sha = "";
-          state.connectionError = "";
-          state.lastHttpStatus = null;
-          state.connectionStatus = "idle";
-          const newPatEl = document.getElementById("newPatInput");
-          if (newPatEl) newPatEl.value = "";
-          const lockPatEl = document.getElementById("patInput");
-          if (lockPatEl) lockPatEl.value = "";
-          showToast("تم مسح التوكن من sessionStorage وقطع الاتصال بـ GitHub API.");
-          if (shouldRefetchReadonly) {
-            fetchControlFromSource(false);
-          } else {
-            render();
-          }
-        };
-
-        window.logoutAdmin = function () {
-          sessionStorage.removeItem(PAT_SESSION_KEY);
-          state.pat = "";
-          state.sha = "";
-          state.connectionStatus = "idle";
-          state.connectionError = "";
-          state.lastHttpStatus = null;
-          closeDrawer();
-          closeModal();
-          document.getElementById("pinInput").value = "";
-          document.getElementById("patInput").value = "";
+        window.disconnectToken = function () { window.logoutAdmin(); };
+        window.logoutAdmin = async function () {
+          try { await fetch(`${ADMIN_API}/logout`, { method: "POST", credentials: "same-origin" }); } catch {}
+          state.authenticated = false; state.sha = ""; state.connectionStatus = "idle"; state.connectionError = "";
+          closeDrawer(); closeModal();
           document.getElementById("adminApp").classList.add("hidden");
           document.getElementById("lockScreen").classList.remove("hidden");
           initAuthUi();
-          showToast("تم تسجيل الخروج ومسح التوكن من الجلسة.");
+          showToast("تم تسجيل الخروج وإغلاق جلسة الخادم.");
         };
 
         // ==================== GITHUB READ & WRITE ====================
         window.fetchControlFromSource = async function (showMessage) {
-          state.connectionStatus = "checking";
-          state.connectionError = "";
-          state.lastHttpStatus = null;
-          updateHeaderBadges();
-
+          state.connectionStatus = "checking"; state.connectionError = ""; state.lastHttpStatus = null; updateHeaderBadges();
           try {
-            let parsed = null;
-            if (state.pat) {
-              const res = await fetchWithTimeout(
-                `${API_URL}?ref=${BRANCH}&t=${Date.now()}`,
-                {
-                  cache: "no-store",
-                  headers: {
-                    Authorization: `Bearer ${state.pat}`,
-                    Accept: "application/vnd.github+json",
-                  },
-                },
-                10000
-              );
-              state.lastHttpStatus = res.status;
-              state.rateLimit = extractRateLimit(res.headers);
-
-              if (!res.ok) {
-                const errJson = await res.json().catch(() => ({}));
-                state.sha = "";
-                throw new Error(formatGitHubError(res.status, errJson, state.rateLimit));
-              }
-
-              const payload = await res.json();
-              if (!payload || !payload.sha || typeof payload.content !== "string") {
-                state.sha = "";
-                throw new Error("استجابة GitHub Contents API غير مكتملة (لا يوجد sha أو content).");
-              }
-              parsed = JSON.parse(base64ToUtf8(payload.content));
-              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-                throw new Error("محتوى public/control.json ليس كائن JSON صالحاً.");
-              }
-              state.sha = payload.sha;
-              state.connectionStatus = "connected";
-            } else {
-              const res = await fetchWithTimeout(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" }, 9000);
-              state.lastHttpStatus = res.status;
-              if (!res.ok) {
-                throw new Error(`تعذّر جلب النسخة العامة من adnan-video-site (HTTP ${res.status})`);
-              }
-              parsed = await res.json();
-              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-                throw new Error("محتوى public/control.json العام غير صالح.");
-              }
-              state.sha = "";
-              state.connectionStatus = "readonly";
-            }
-
-            const norm = normalizeControl(parsed);
-            state.published = cloneJson(norm);
-            state.draft = cloneJson(norm);
-            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
-            if (showMessage) {
-              showToast(
-                state.connectionStatus === "connected"
-                  ? "تم التحقق من التوكن وجلب public/control.json بنجاح."
-                  : "تم جلب أحدث نسخة عامة للمعاينة (قراءة فقط)."
-              );
-            }
+            const res = await fetchWithTimeout(`${API_URL}?t=${Date.now()}`, { cache: "no-store", credentials: "same-origin" }, 12000);
+            state.lastHttpStatus = res.status;
+            const payload = await res.json().catch(() => ({}));
+            if (res.status === 401) { state.authenticated = false; document.getElementById("adminApp").classList.add("hidden"); document.getElementById("lockScreen").classList.remove("hidden"); initAuthUi(); throw new Error("انتهت جلسة الدخول. سجل الدخول مجدداً."); }
+            if (!res.ok || !payload.control || !payload.sha) throw new Error(payload.error || `تعذر جلب إعدادات التحكم (HTTP ${res.status})`);
+            const norm = normalizeControl(payload.control);
+            state.sha = payload.sha; state.connectionStatus = "connected";
+            state.published = cloneJson(norm); state.draft = cloneJson(norm);
+            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            if (showMessage) showToast("تم جلب control.json عبر جلسة الخادم الآمنة.");
           } catch (err) {
-            const msg =
-              err && err.name === "AbortError"
-                ? "انتهت مهلة الاتصال بـ GitHub. تحقق من الإنترنت وأعد المحاولة."
-                : err && err.message
-                ? err.message
-                : "خطأ شبكة أثناء الاتصال بـ GitHub";
-            state.connectionStatus = "error";
-            state.connectionError = msg;
-            state.lastTimestamp = "فشل الجلب";
-            showToast(msg, true);
+            state.connectionStatus = "error"; state.connectionError = err && err.message ? err.message : "خطأ شبكة";
+            state.lastTimestamp = "فشل الجلب"; showToast(state.connectionError, true);
           }
           render();
         };
@@ -903,6 +698,14 @@
               onlineNow: Number(data.onlineNow || 0),
               activeToday: Number(data.activeToday || 0),
               totalInstalls: Number(data.totalInstalls || 0),
+              totalVisits: Number(data.totalVisits || 0),
+              visitsToday: Number(data.visitsToday || 0),
+              totalUpdates: Number(data.totalUpdates || 0),
+              updatesByVersion: data.updatesByVersion && typeof data.updatesByVersion === "object" ? data.updatesByVersion : {},
+              countries: Array.isArray(data.countries) ? data.countries : [],
+              devices: Array.isArray(data.devices) ? data.devices : [],
+              inactiveDevices: Number(data.inactiveDevices || 0),
+              possiblyRemoved: Number(data.possiblyRemoved || 0),
               downloadsToday: Number(data.downloadsToday || 0),
               totalDownloads: Number(data.totalDownloads || 0),
               platforms: data.platforms && typeof data.platforms === "object" ? data.platforms : {},
@@ -973,6 +776,13 @@
           if (!cfg.latest_version || !/^\d+\.\d+(\.\d+)?/.test(cfg.latest_version.trim())) {
             errors.push("رقم أحدث إصدار غير صالح (مثال: 1.5.0).");
           }
+          if (!Array.isArray(cfg.blocked_versions)) cfg.blocked_versions = [];
+          if (cfg.blocked_versions.some((v) => !/^\d+\.\d+(\.\d+)?$/.test(String(v)))) {
+            errors.push("قائمة الإصدارات المحظورة يجب أن تحتوي أرقاماً مثل 1.5.1 أو 1.5.2 فقط.");
+          }
+          if (cfg.blocked_versions.length && (!sanitizeHttpUrl(cfg.apk_url_arm64) || !sanitizeHttpUrl(cfg.apk_url_arm32))) {
+            errors.push("قبل تعطيل إصدار قديم، أضف رابط APK صالحاً لكل من ARM64 وARM32 حتى لا يُحرم أحد من التحديث.");
+          }
           const urlChecks = [
             ["رابط APK ARM64", cfg.apk_url_arm64],
             ["رابط APK ARM32", cfg.apk_url_arm32],
@@ -1009,6 +819,10 @@
           if (oldCfg.force_update !== newCfg.force_update) {
             diffs.push(`التحديث الإجباري: ${newCfg.force_update ? "مفعّل" : "معطّل"}`);
           }
+          if (canonicalStringify(oldCfg.blocked_versions || []) !== canonicalStringify(newCfg.blocked_versions || [])) {
+            diffs.push(`الإصدارات المحظورة: ${(newCfg.blocked_versions || []).join(", ") || "لا يوجد"}`);
+          }
+          if (oldCfg.blocked_version_message !== newCfg.blocked_version_message) diffs.push("تعديل رسالة تعطيل الإصدار القديم");
           if (oldCfg.apk_url_arm64 !== newCfg.apk_url_arm64) diffs.push("تغيير رابط APK ARM64");
           if (oldCfg.apk_url_arm32 !== newCfg.apk_url_arm32) diffs.push("تغيير رابط APK ARM32");
           if (oldCfg.update_message !== newCfg.update_message) diffs.push("تعديل رسالة التحديث");
@@ -1051,108 +865,36 @@
         async function commitDraftToGitHub(commitMsg) {
           const clean = normalizeControl(state.draft);
           const errors = validateDraft(clean);
-          if (errors.length > 0) {
-            showToast(errors[0], true);
-            return;
-          }
-          if (!state.pat) {
-            showToast("يجب إدخال GitHub Fine-grained PAT للنشر الفعلي.", true);
-            return;
-          }
-
+          if (errors.length > 0) { showToast(errors[0], true); return; }
           const btn = document.getElementById("confirmPublishBtn");
-          if (btn) {
-            btn.disabled = true;
-            btn.textContent = "جارٍ النشر إلى adnan-video-site...";
-          }
-
+          if (btn) { btn.disabled = true; btn.textContent = "جارٍ النشر الآمن..."; }
           try {
-            if (!state.sha) {
-              const checkRes = await fetchWithTimeout(
-                `${API_URL}?ref=${BRANCH}&t=${Date.now()}`,
-                {
-                  cache: "no-store",
-                  headers: {
-                    Authorization: `Bearer ${state.pat}`,
-                    Accept: "application/vnd.github+json",
-                  },
-                },
-                10000
-              );
-              state.lastHttpStatus = checkRes.status;
-              state.rateLimit = extractRateLimit(checkRes.headers);
-              if (!checkRes.ok) {
-                const errJson = await checkRes.json().catch(() => ({}));
-                throw new Error(formatGitHubError(checkRes.status, errJson, state.rateLimit));
-              }
-              const j = await checkRes.json();
-              if (!j || !j.sha) {
-                throw new Error("تعذر قراءة SHA الحالي لملف public/control.json قبل النشر.");
-              }
-              state.sha = j.sha;
-            }
-
+            if (!state.sha) await window.fetchControlFromSource(false);
+            if (!state.sha) throw new Error("تعذر قراءة SHA الحالي. أعد تحميل control.json.");
             pushHistorySnapshot("قبل النشر", state.published);
-
-            const pretty = JSON.stringify(clean, null, 2) + "\n";
-            const putRes = await fetchWithTimeout(
-              API_URL,
-              {
-                method: "PUT",
-                headers: {
-                  Authorization: `Bearer ${state.pat}`,
-                  Accept: "application/vnd.github+json",
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  message: (commitMsg || "").trim() || "Update public/control.json via Adnan Video Admin",
-                  content: utf8ToBase64(pretty),
-                  sha: state.sha,
-                  branch: BRANCH,
-                }),
-              },
-              12000
-            );
-
-            state.lastHttpStatus = putRes.status;
-            state.rateLimit = extractRateLimit(putRes.headers);
-            const resJson = await putRes.json().catch(() => ({}));
-            if (!putRes.ok) {
-              if (putRes.status === 409) state.sha = "";
-              throw new Error(formatGitHubError(putRes.status, resJson, state.rateLimit));
+            const res = await fetchWithTimeout(API_URL, {
+              method: "PUT", credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ control: clean, sha: state.sha, message: (commitMsg || "").trim() || "Update public/control.json via Adnan Video Admin" }),
+            }, 20000);
+            const result = await res.json().catch(() => ({}));
+            state.lastHttpStatus = res.status;
+            if (!res.ok || !result.ok) {
+              if (res.status === 409) state.sha = "";
+              throw new Error(result.error || `فشل النشر (HTTP ${res.status})`);
             }
-
-            state.sha = (resJson.content && resJson.content.sha) || "";
-            state.connectionStatus = "connected";
-            state.connectionError = "";
-            state.published = cloneJson(clean);
-            state.draft = cloneJson(clean);
-            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
-            closeModal();
-            render();
-            showToast("تم حفظ ونشر public/control.json إلى adnan-video-site بنجاح!");
+            state.sha = result.sha || ""; state.connectionStatus = "connected"; state.connectionError = "";
+            state.published = cloneJson(clean); state.draft = cloneJson(clean);
+            state.lastTimestamp = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            closeModal(); render(); showToast("تم نشر public/control.json عبر الخادم الآمن بنجاح.");
           } catch (err) {
-            const msg =
-              err && err.name === "AbortError"
-                ? "انتهت مهلة الاتصال أثناء النشر إلى GitHub."
-                : err && err.message
-                ? err.message
-                : "خطأ غير معروف أثناء النشر";
-            state.connectionStatus = "error";
-            state.connectionError = msg;
-            showToast("فشل النشر: " + msg, true);
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "تأكيد ونشر التغييرات";
-            }
-            updateHeaderBadges();
+            state.connectionStatus = "error"; state.connectionError = err && err.message ? err.message : "فشل النشر";
+            showToast(state.connectionError, true);
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = "تأكيد النشر"; }
           }
         }
 
-        // ==================== UI ACTIONS ====================
         window.switchTab = function (tab) {
           state.activeTab = tab;
           render();
@@ -1248,9 +990,9 @@
             <div class="p-4 border-t border-slate-800 flex items-center gap-2">
               ${
                 canCommit && errors.length === 0
-                  ? state.pat
+                  ? state.authenticated
                     ? `<button type="button" id="confirmPublishBtn" class="flex-1 min-h-[46px] px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-extrabold cursor-pointer">تأكيد ونشر التغييرات</button>`
-                    : `<span class="flex-1 text-center text-xs font-bold text-amber-300 py-2">وضع المعاينة فقط — أدخل GitHub PAT من الإعدادات للنشر</span>`
+                    : `<span class="flex-1 text-center text-xs font-bold text-amber-300 py-2">لا توجد جلسة مصادق عليها — سجل الدخول أولاً</span>`
                   : ""
               }
               <button type="button" onclick="closeModal()" class="min-h-[46px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">إغلاق</button>
@@ -1449,7 +1191,7 @@
               <div class="rounded-2xl bg-rose-500/10 border border-rose-500/35 p-3.5 space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <p class="text-xs sm:text-sm font-extrabold text-rose-300">فشل التحقق / الاتصال بـ GitHub</p>
+                    <p class="text-xs sm:text-sm font-extrabold text-rose-300">فشل الاتصال بخادم التحكم الآمن</p>
                     <p class="text-xs text-rose-100/90 mt-0.5 leading-relaxed">${esc(state.connectionError)}</p>
                   </div>
                   ${
@@ -1460,10 +1202,10 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="fetchControlFromSource(true)" class="min-h-[36px] px-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs font-bold cursor-pointer">إعادة المحاولة</button>
-                  <button type="button" onclick="switchTab('settings')" class="min-h-[36px] px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">تحديث التوكن من الإعدادات</button>
+                  <button type="button" onclick="switchTab('settings')" class="min-h-[36px] px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">إعدادات الاتصال</button>
                   ${
-                    state.pat
-                      ? `<button type="button" onclick="disconnectToken(true)" class="min-h-[36px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs font-bold cursor-pointer">مسح التوكن والعودة للمعاينة</button>`
+                    state.authenticated
+                      ? `<button type="button" onclick="disconnectToken(true)" class="min-h-[36px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs font-bold cursor-pointer">تسجيل الخروج</button>`
                       : ""
                   }
                 </div>
@@ -1473,8 +1215,8 @@
           if (state.connectionStatus === "readonly") {
             return `
               <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                <span class="text-amber-200">وضع القراءة العامة فقط — للنشر المباشر أدخل Fine-grained PAT في الإعدادات.</span>
-                <button type="button" onclick="switchTab('settings')" class="min-h-[34px] px-3 rounded-lg bg-amber-500/20 text-amber-100 font-bold shrink-0 cursor-pointer">إدخال التوكن</button>
+                <span class="text-amber-200">لا توجد جلسة خادم صالحة. سجل الدخول مجدداً.</span>
+                <button type="button" onclick="switchTab('settings')" class="min-h-[34px] px-3 rounded-lg bg-amber-500/20 text-amber-100 font-bold shrink-0 cursor-pointer">تسجيل الدخول</button>
               </div>
             `;
           }
@@ -1509,7 +1251,7 @@
                     ${
                       st.lastFetchedAt
                         ? `آخر تحديث: ${esc(st.lastFetchedAt)}`
-                        : "عدادات خصوصية خفيفة عبر Netlify Blobs"
+                        : "إحصائيات الأجهزة والزيارات عبر Cloudflare KV"
                     }
                   </p>
                 </div>
@@ -1530,7 +1272,7 @@
                       <p class="text-[11px] leading-relaxed">${esc(st.error)}</p>
                       <div class="flex items-center gap-2 pt-0.5">
                         <button type="button" onclick="fetchLiveStats(true)" class="min-h-[32px] px-2.5 rounded-lg bg-amber-500/20 text-amber-100 text-[11px] font-bold cursor-pointer">إعادة المحاولة</button>
-                        <button type="button" onclick="switchTab('settings')" class="min-h-[32px] px-2.5 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold cursor-pointer">ضبط رابط Netlify</button>
+                        <button type="button" onclick="switchTab('settings')" class="min-h-[32px] px-2.5 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold cursor-pointer">إعداد Cloudflare KV</button>
                       </div>
                     </div>`
                   : ""
@@ -1556,6 +1298,18 @@
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
                   <p class="text-[11px] text-slate-400">إجمالي التحميلات</p>
                   <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-violet-300 mt-0.5">${sd ? fmtNum(sd.totalDownloads) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">الزيارات الفريدة اليوم / الإجمالي</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.visitsToday) + " / " + fmtNum(sd.totalVisits) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">تحديثات التطبيق المسجلة</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-violet-300 mt-0.5">${sd ? fmtNum(sd.totalUpdates) : "—"}</p>
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
+                  <p class="text-[11px] text-slate-400">غير نشطة / يُحتمل حذفها</p>
+                  <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-amber-300 mt-0.5">${sd ? fmtNum(sd.inactiveDevices) + " / " + fmtNum(sd.possiblyRemoved) : "—"}</p>
                 </div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
                   <p class="text-[11px] text-slate-400">مشاهدات الرسائل</p>
@@ -1601,6 +1355,23 @@
                       <p dir="ltr" class="text-base font-extrabold font-mono-tabular text-emerald-300 mt-0.5">${sd ? fmtNum(sd.adStats.clicks) : "—"}</p>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
+                  <p class="text-xs font-bold text-slate-200">توزيع المستخدمين حسب الدولة</p>
+                  ${sd && sd.countries && sd.countries.length ? sd.countries.map((c) => `<div class="flex items-center justify-between text-xs"><span>${esc(c.name || c.code)} <span dir="ltr" class="text-slate-500">${esc(c.code || "")}</span></span><strong dir="ltr" class="font-mono-tabular text-cyan-300">${fmtNum(c.count)}</strong></div>`).join("") : `<p class="text-[11px] text-slate-400">ستظهر الدول بعد وصول نبضات جديدة.</p>`}
+                </div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
+                  <p class="text-xs font-bold text-slate-200">التحديثات حسب الإصدار</p>
+                  ${sd && Object.keys(sd.updatesByVersion || {}).length ? Object.entries(sd.updatesByVersion).sort((a,b)=>Number(b[1])-Number(a[1])).map(([v,n]) => `<div class="flex items-center justify-between text-xs"><span dir="ltr" class="font-mono-tabular">v${esc(v)}</span><strong dir="ltr" class="font-mono-tabular text-violet-300">${fmtNum(n)}</strong></div>`).join("") : `<p class="text-[11px] text-slate-400">لا توجد تحديثات مسجلة بعد.</p>`}
+                </div>
+              </div>
+              <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
+                <div class="flex items-center justify-between"><p class="text-xs font-bold text-slate-200">سجل الأجهزة (معرّفات تطبيق مستعارة)</p><span class="text-[10px] text-slate-500">آخر 500 جهاز</span></div>
+                <div class="max-h-72 overflow-auto space-y-1.5">
+                  ${sd && sd.devices && sd.devices.length ? sd.devices.slice(0,100).map((d) => `<div class="grid grid-cols-[1fr_auto] gap-2 border-b border-slate-800/70 pb-1.5 text-[10px]"><div class="min-w-0"><p dir="ltr" class="font-mono-tabular text-slate-300 truncate">${esc(d.deviceId)}</p><p class="text-slate-500">${esc(d.countryName || d.country)} · v${esc(d.appVersion || "?")}</p></div><div class="text-left"><span class="${d.status === "online" ? "text-emerald-300" : d.status === "possibly_removed" ? "text-rose-300" : "text-amber-300"}">${d.status === "online" ? "نشط الآن" : d.status === "possibly_removed" ? "يُحتمل حذف التطبيق" : "غير نشط"}</span><p dir="ltr" class="text-slate-500">${d.lastSeen ? new Date(d.lastSeen).toLocaleDateString("ar-EG") : "—"}</p></div></div>`).join("") : `<p class="text-[11px] text-slate-400">لم تصل بيانات أجهزة بعد.</p>`}
                 </div>
               </div>
             </div>
@@ -1830,6 +1601,15 @@
                   <input id="inpVersion" type="text" value="${esc(d.latest_version)}" oninput="state.draft.latest_version = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="1.5.0" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-sm text-white font-mono-tabular" />
                 </div>
 
+                <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3 space-y-2">
+                  <div class="text-xs font-bold text-rose-200">تعطيل إصدارات قديمة محددة</div>
+                  <label class="block text-[11px] text-slate-300">أرقام الإصدارات المحظورة، افصل بينها بفواصل (مثال: 1.5.1, 1.5.2)</label>
+                  <input type="text" value="${esc((d.blocked_versions || []).join(", "))}" oninput="state.draft.blocked_versions = this.value.split(',').map(v => v.trim()).filter(Boolean); updateHeaderBadges();" dir="ltr" placeholder="1.5.1, 1.5.2" class="w-full min-h-[42px] px-3 rounded-xl bg-[#060913] border border-rose-500/30 text-xs text-white font-mono-tabular" />
+                  <label class="block text-[11px] text-slate-300">الرسالة التي تظهر للمستخدم عند تعطيل إصداره</label>
+                  <textarea rows="2" oninput="state.draft.blocked_version_message = this.value; updateHeaderBadges();" class="w-full p-3 rounded-xl bg-[#060913] border border-rose-500/30 text-xs text-white">${esc(d.blocked_version_message || "تم تعطيل هذا الإصدار. يرجى تحديث التطبيق للاستمرار.")}</textarea>
+                  <p class="text-[10px] text-rose-200/80">سيتم منع فتح التطبيق على هذه الإصدارات. يجب أن يكون APK الجديد ورابطه مرفوعين قبل حظر الإصدار القديم.</p>
+                </div>
+
                 <div>
                   <label class="block text-xs font-bold text-slate-300 mb-1">رابط APK نسخة ARM64 (apk_url_arm64)</label>
                   <input id="inpArm64" type="url" value="${esc(d.apk_url_arm64)}" oninput="state.draft.apk_url_arm64 = this.value.trim(); updateHeaderBadges();" dir="ltr" placeholder="https://github.com/Adnan20262027/adnan-video-site/releases/..." class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
@@ -2038,7 +1818,7 @@
             <div class="space-y-4">
               <div>
                 <h2 class="text-base sm:text-lg font-extrabold text-white">الاتصال والإعدادات وسجل التعديلات</h2>
-                <p class="text-xs text-slate-400">إدارة التوكن للمستودع العام، الفحص، والنسخ الاحتياطية</p>
+                <p class="text-xs text-slate-400">إدارة الاتصال الآمن بالمستودع العام والنسخ الاحتياطية</p>
               </div>
 
               <!-- Repository & Verification Card -->
@@ -2073,46 +1853,14 @@
                 </a>
               </div>
 
-              <!-- Session & Security -->
-              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
+              <!-- Server-managed security -->
+              <div class="rounded-3xl bg-[#0B1120] border border-emerald-800/50 p-4 sm:p-5 space-y-3">
                 <div>
-                  <h3 class="text-sm font-extrabold text-white">توكن GitHub للجلسة (sessionStorage فقط)</h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">
-                    الصلاحية المطلوبة: <span dir="ltr" class="font-mono text-cyan-300">Fine-grained PAT → adnan-video-site → Contents: Read &amp; Write</span>
-                  </p>
+                  <h3 class="text-sm font-extrabold text-white">أمان لوحة التحكم</h3>
+                  <p class="text-[11px] text-slate-400 mt-1">كلمة المرور وGitHub Token محفوظان كأسرار داخل Cloudflare. لا يوجد توكن في المتصفح ولا حاجة لنسخه من الهاتف.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <input id="newPatInput" type="password" value="${esc(state.pat)}" dir="ltr" placeholder="أدخل github_pat_... الجديد" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
-                  <button type="button" onclick="updateSessionPat()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ وتحقق</button>
-                </div>
-                <button type="button" onclick="disconnectToken(true)" class="w-full min-h-[42px] rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-bold cursor-pointer">
-                  قطع الاتصال ومسح التوكن من الجلسة
-                </button>
-
-                <div class="border-t border-slate-800 pt-3 flex items-center gap-2">
-                  <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="12" dir="ltr" placeholder="تغيير رمز القفل المحلي (PIN)..." class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
-                  <button type="button" onclick="updateLocalPin()" class="min-h-[42px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">تغيير PIN</button>
-                </div>
-                <button type="button" onclick="logoutAdmin()" class="w-full min-h-[44px] rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">
-                  تسجيل الخروج وقفل اللوحة
-                </button>
-              </div>
-
-              <!-- Netlify Stats URL Config -->
-              <div class="rounded-3xl bg-[#0B1120] border border-slate-800 p-4 sm:p-5 space-y-3">
-                <div>
-                  <h3 class="text-sm font-extrabold text-white">رابط دالة الإحصائيات المباشرة (Netlify Function)</h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">
-                    الافتراضي: <span dir="ltr" class="font-mono text-cyan-300">${esc(DEFAULT_STATS_URL)}</span> (أو <span dir="ltr" class="font-mono">https://site-name.netlify.app/.netlify/functions/stats</span>)
-                  </p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <input id="statsEndpointInput" type="url" value="${esc(getStatsEndpointUrl())}" dir="ltr" placeholder="${esc(DEFAULT_STATS_URL)}" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#060913] border border-slate-700 text-xs text-white font-mono-tabular" />
-                  <button type="button" onclick="saveStatsEndpointUrl()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">حفظ</button>
-                </div>
-                <button type="button" onclick="resetStatsEndpointUrl()" class="w-full min-h-[38px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
-                  استعادة الرابط الافتراضي
-                </button>
+                <div class="rounded-xl bg-[#10182C] p-3 text-xs text-emerald-200 leading-relaxed">الجلسة الحالية تستخدم Cookie محمية: HttpOnly + Secure + SameSite=Strict وتنتهي بعد 12 ساعة.</div>
+                <button type="button" onclick="logoutAdmin()" class="w-full min-h-[44px] rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">تسجيل الخروج وقفل اللوحة</button>
               </div>
 
               <!-- History & Rollback -->
@@ -2218,28 +1966,8 @@
           showToast("تم تنزيل ملف control.json احتياطياً.");
         };
 
-        window.updateSessionPat = async function () {
-          const val = (document.getElementById("newPatInput").value || "").trim();
-          state.sha = "";
-          if (val) {
-            sessionStorage.setItem(PAT_SESSION_KEY, val);
-            state.pat = val;
-            await fetchControlFromSource(true);
-          } else {
-            disconnectToken(true);
-          }
-        };
-
-        window.updateLocalPin = async function () {
-          const val = (document.getElementById("newPinInput").value || "").trim();
-          if (val.length < 4) {
-            showToast("الرمز الجديد يجب أن يكون 4 خانات على الأقل.", true);
-            return;
-          }
-          localStorage.setItem(PIN_STORAGE_KEY, await hashPin(val));
-          document.getElementById("newPinInput").value = "";
-          showToast("تم تحديث رمز القفل المحلي PIN.");
-        };
+        window.updateSessionPat = async function () { showToast("لم تعد هناك حاجة إلى GitHub Token في الهاتف."); };
+        window.updateLocalPin = async function () { showToast("غيّر كلمة المرور من Cloudflare Pages Secrets."); };
 
         window.restoreSnapshot = function (idx) {
           const hist = getHistory();
@@ -2263,23 +1991,8 @@
           showToast("تم مسح سجل النسخ المحلي.");
         };
 
-        window.saveStatsEndpointUrl = function () {
-          const val = (document.getElementById("statsEndpointInput").value || "").trim();
-          const safe = sanitizeHttpUrl(val);
-          if (!safe) {
-            showToast("أدخل رابط HTTP/HTTPS صحيح لدالة Netlify.", true);
-            return;
-          }
-          localStorage.setItem(STATS_URL_STORAGE_KEY, safe);
-          showToast("تم حفظ رابط الإحصائيات وجارٍ التحديث...");
-          fetchLiveStats(true);
-        };
-
-        window.resetStatsEndpointUrl = function () {
-          localStorage.removeItem(STATS_URL_STORAGE_KEY);
-          showToast("تمت استعادة رابط الإحصائيات الافتراضي.");
-          fetchLiveStats(false);
-        };
+        window.saveStatsEndpointUrl = function () { fetchLiveStats(true); };
+        window.resetStatsEndpointUrl = function () { fetchLiveStats(false); };
 
         function render() {
           const root = document.getElementById("sectionRoot");
@@ -2300,6 +2013,21 @@
         window.state = state;
         window.updateHeaderBadges = updateHeaderBadges;
         initAuthUi();
+        (async () => {
+          try {
+            const r = await fetch(`${ADMIN_API}/session`, { credentials: "same-origin", cache: "no-store" });
+            const d = await r.json();
+            if (r.ok && d.authenticated) {
+              state.authenticated = true;
+              document.getElementById("lockScreen").classList.add("hidden");
+              document.getElementById("adminApp").classList.remove("hidden");
+              startStatsAutoRefresh();
+              fetchLiveStats(false);
+              await fetchControlFromSource(false);
+            }
+          } catch {}
+        })();
+        if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
       })();
     </script>
   </body>

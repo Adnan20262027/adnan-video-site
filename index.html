@@ -9,6 +9,7 @@
       content="Adnan Video للأندرويد — تحميل الفيديوهات والصوتيات بأقصى سرعة مع الاستئناف من نقطة التوقف والمشغّل العائم PiP."
     />
     <meta name="theme-color" content="#060913" />
+    <link rel="canonical" href="https://adnanvideo.dpdns.org/" />
     <meta property="og:title" content="Adnan Video — الموقع الرسمي" />
     <meta
       property="og:description"
@@ -67,7 +68,7 @@
                 id="heroVersionBadge"
                 dir="ltr"
                 class="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-cyan-300 border border-indigo-400/30"
-              >v1.4.0</span>
+              >v1.5.2</span>
             </div>
             <p class="text-[11px] text-slate-400 truncate">تحميل أسهل .. وأسرع .. وأكثر تحكماً</p>
           </div>
@@ -195,7 +196,7 @@
                   </span>
                   <div>
                     <p class="text-xs text-slate-400">حالة الإصدار المباشرة</p>
-                    <p id="liveVersionTitle" class="text-sm font-bold text-white" dir="ltr">Adnan Video v1.4.0</p>
+                    <p id="liveVersionTitle" class="text-sm font-bold text-white" dir="ltr">Adnan Video v1.5.2</p>
                   </div>
                 </div>
                 <span id="liveStatusPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-cyan-300 border border-indigo-500/30">
@@ -431,11 +432,11 @@
     <script>
       (function () {
         const RAW_CONTROL_URL =
-          "/public/control.json";
+          "https://adnanvideo.dpdns.org/public/control.json";
 
         const FALLBACK_CONTROL = {
           app_enabled: true,
-          latest_version: "1.4.0",
+          latest_version: "1.5.2",
           update_message: "تحديث جديد يحسن السرعة ويضيف ميزات رائعة!",
           apk_url_arm64: "",
           apk_url_arm32: "",
@@ -469,6 +470,8 @@
           const safe = sanitizeHttpUrl(url);
           if (safe) {
             el.href = safe;
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
             el.removeAttribute("aria-disabled");
             el.className = isPrimary
               ? "w-full min-h-[48px] px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition"
@@ -495,7 +498,7 @@
           const isLive = Boolean(syncInfo && syncInfo.live);
           const version = (typeof cfg.latest_version === "string" && cfg.latest_version.trim())
             ? cfg.latest_version.trim()
-            : "1.4.0";
+            : "1.5.2";
 
           const heroBadge = document.getElementById("heroVersionBadge");
           const titleVer = document.getElementById("liveVersionTitle");
@@ -647,6 +650,28 @@
             if (timer) clearTimeout(timer);
           }
         }
+
+        // Privacy-light unique visit: random browser visitor ID, no IP/device fingerprint stored by app code.
+        (function trackOfficialSiteVisit() {
+          try {
+            const key = "adnan_site_visitor_v1";
+            let visitor = localStorage.getItem(key);
+            if (!visitor) {
+              visitor = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+              localStorage.setItem(key, visitor);
+            }
+            const day = new Date().toISOString().slice(0, 10);
+            const eventId = `site_${visitor}_${day}`.replace(/[^a-zA-Z0-9_.:-]/g, "_").slice(0, 160);
+            const sentKey = `adnan_site_visit_sent_${day}`;
+            if (!sessionStorage.getItem(sentKey)) {
+              fetch("https://adnanvideo.dpdns.org/.netlify/functions/stats", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ event: "website_visit", deviceId: `web_${visitor}`, appVersion: "website", eventId, meta: { path: location.pathname } }),
+                keepalive: true,
+              }).then((r) => { if (r.ok) sessionStorage.setItem(sentKey, "1"); }).catch(() => {});
+            }
+          } catch (_) {}
+        })();
 
         const retryBtn = document.getElementById("retrySyncBtn");
         if (retryBtn) {

@@ -1,4 +1,11 @@
 /*
-  Access-Control-Allow-Origin: *
-  Access-Control-Allow-Methods: GET, POST, HEAD, OPTIONS
-  Access-Control-Allow-Headers: Content-Type
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/admin.html
+  Cache-Control: no-store, max-age=0
+
+/api/*
+  Cache-Control: no-store
