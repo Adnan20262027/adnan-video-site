@@ -245,9 +245,7 @@
         let statsRefreshTimer = null;
         let statsRequestInFlight = false;
 
-        function getStatsEndpointUrl() {
-          return "https://adnanvideo.dpdns.org/.netlify/functions/stats";
-        }
+        function getStatsEndpointUrl() { return "/.netlify/functions/stats"; }
 
         const KNOWN_TOP_KEYS = new Set([
           "app_enabled",
