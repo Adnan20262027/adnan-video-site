@@ -696,6 +696,9 @@
               onlineNow: Number(data.onlineNow || 0),
               activeToday: Number(data.activeToday || 0),
               totalInstalls: Number(data.totalInstalls || 0),
+              installsToday: Number(data.installsToday || 0),
+              installsMonth: Number(data.installsMonth || 0),
+              activeMonth: Number(data.activeMonth || 0),
               totalVisits: Number(data.totalVisits || 0),
               visitsToday: Number(data.visitsToday || 0),
               totalUpdates: Number(data.totalUpdates || 0),
@@ -747,6 +750,48 @@
             state.stats.loading = false;
             statsRequestInFlight = false;
             render();
+          }
+        };
+
+        window.downloadStatsBackup = async function () {
+          try {
+            const endpoint = `${getStatsEndpointUrl()}?action=backup&t=${Date.now()}`;
+            const res = await fetchWithTimeout(endpoint, { cache: "no-store", credentials: "same-origin" }, 20000);
+            if (!res.ok) throw new Error(res.status === 401 ? "انتهت جلسة الدخول" : `HTTP ${res.status}`);
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `adnan-video-backup-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("تم تجهيز النسخة الاحتياطية. احفظها في ذاكرة الهاتف.");
+          } catch (err) {
+            showToast("تعذر تنزيل النسخة الاحتياطية: " + (err.message || "خطأ"), true);
+          }
+        };
+
+        window.restoreStatsBackup = async function (file) {
+          if (!file) return;
+          if (!confirm("تحذير: استعادة النسخة ستستبدل بيانات الإحصائيات الحالية في Cloudflare KV. هل لديك نسخة من البيانات الحالية وتريد المتابعة؟")) {
+            document.getElementById("statsBackupFile").value = "";
+            return;
+          }
+          try {
+            const backup = JSON.parse(await file.text());
+            if (backup?.format !== "adnan-video-stats-backup" || !backup.state) throw new Error("ملف النسخة غير صالح أو غير مدعوم");
+            const res = await fetchWithTimeout(`${getStatsEndpointUrl()}?action=restore`, {
+              method: "POST", credentials: "same-origin",
+              headers: { "Content-Type": "application/json" }, body: JSON.stringify(backup),
+            }, 30000);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            showToast(`تمت الاستعادة: ${data.restoredDevices || 0} جهاز`);
+            await window.fetchLiveStats(false);
+          } catch (err) {
+            showToast("فشلت استعادة النسخة: " + (err.message || "خطأ"), true);
+          } finally {
+            document.getElementById("statsBackupFile").value = "";
           }
         };
 
@@ -1253,14 +1298,14 @@
                     }
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onclick="fetchLiveStats(true)"
-                  ${st.loading ? "disabled" : ""}
-                  class="min-h-[38px] px-3.5 rounded-xl bg-indigo-600/20 border border-indigo-500/35 hover:bg-indigo-600/30 text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 shrink-0"
-                >
-                  <span>${st.loading ? "جارٍ التحديث..." : "تحديث الأرقام"}</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" onclick="downloadStatsBackup()" class="min-h-[38px] px-3 rounded-xl bg-emerald-600/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">تنزيل نسخة احتياطية</button>
+                  <button type="button" onclick="document.getElementById('statsBackupFile').click()" class="min-h-[38px] px-3 rounded-xl bg-amber-600/15 border border-amber-500/30 text-amber-200 text-xs font-bold">استعادة نسخة</button>
+                  <button type="button" onclick="fetchLiveStats(true)" ${st.loading ? "disabled" : ""} class="min-h-[38px] px-3.5 rounded-xl bg-indigo-600/20 border border-indigo-500/35 hover:bg-indigo-600/30 text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                    <span>${st.loading ? "جارٍ التحديث..." : "تحديث الأرقام"}</span>
+                  </button>
+                  <input id="statsBackupFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreStatsBackup(this.files && this.files[0])" />
+                </div>
               </div>
 
               ${
@@ -1277,8 +1322,11 @@
               }
 
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3"><p class="text-[11px] text-slate-400">تثبيتات اليوم (أول تشغيل)</p><p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.installsToday) : "—"}</p></div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3"><p class="text-[11px] text-slate-400">تثبيتات آخر 30 يوماً</p><p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.installsMonth) : "—"}</p></div>
+                <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3"><p class="text-[11px] text-slate-400">نشطون آخر 30 يوماً</p><p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-violet-300 mt-0.5">${sd ? fmtNum(sd.activeMonth) : "—"}</p></div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
-                  <p class="text-[11px] text-slate-400">متصل الآن (آخر 5 د)</p>
+                  <p class="text-[11px] text-slate-400">متصل الآن (آخر 10 دقائق)</p>
                   <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-emerald-300 mt-0.5">${sd ? fmtNum(sd.onlineNow) : "—"}</p>
                 </div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">

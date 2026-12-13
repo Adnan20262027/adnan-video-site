@@ -8,9 +8,9 @@ const CORS_HEADERS = {
 };
 
 const STATE_KEY = "summary-v2";
-const ONLINE_WINDOW_MS = 10 * 60 * 1000;
+const ONLINE_WINDOW_MS = 15 * 60 * 1000;
 const POSSIBLY_REMOVED_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
-const HEARTBEAT_WRITE_INTERVAL_MS = 4 * 60 * 1000;
+const HEARTBEAT_WRITE_INTERVAL_MS = 10 * 60 * 1000;
 const EVENT_RETENTION_MS = 400 * 24 * 60 * 60 * 1000;
 const ALLOWED_EVENTS = new Set([
   "app_first_open", "app_update", "heartbeat", "download_success",
@@ -24,7 +24,7 @@ function todayKey() { return new Date().toISOString().slice(0, 10); }
 function cleanMap(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
 function defaultState() {
   return {
-    activeDevices: {}, dailyActive: {}, installedDevices: {},
+    activeDevices: {}, dailyActive: {}, installedDevices: {}, installsByDay: {},
     dailyVisits: {}, totalVisits: 0, downloadsByDay: {}, totalDownloads: 0,
     updatesByVersion: {}, totalUpdates: 0, platforms: {}, countries: {},
     messageViews: {}, adViews: {}, adClicks: {}, processedEvents: {},
@@ -55,6 +55,7 @@ async function loadState(kv) {
   if (!legacy || typeof legacy !== "object") return defaultState();
   const migrated = defaultState();
   migrated.dailyActive = cleanMap(legacy.dailyActive);
+  migrated.installsByDay = cleanMap(legacy.installsByDay);
   migrated.downloadsByDay = cleanMap(legacy.downloadsByDay);
   migrated.totalDownloads = Number(legacy.totalDownloads || 0);
   migrated.platforms = cleanMap(legacy.platforms);
@@ -90,6 +91,15 @@ function buildSummary(state) {
   }).sort((a, b) => b.lastSeen - a.lastSeen);
   const onlineNow = devices.filter((d) => d.status === "online").length;
   const activeToday = (state.dailyActive[today] || []).length;
+  const monthCutoff = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const monthlyActiveSet = new Set();
+  for (const [day, ids] of Object.entries(state.dailyActive)) {
+    if (day >= monthCutoff && Array.isArray(ids)) ids.forEach((id) => monthlyActiveSet.add(id));
+  }
+  const installsToday = Number(state.installsByDay[today] || 0);
+  const installsMonth = Object.entries(state.installsByDay)
+    .filter(([day]) => day >= monthCutoff)
+    .reduce((sum, [, count]) => sum + Number(count || 0), 0);
   const countries = {};
   for (const d of devices) {
     const code = d.country || "XX";
@@ -105,7 +115,7 @@ function buildSummary(state) {
   const adViews = Object.values(state.adViews).reduce((n, v) => n + Number(v || 0), 0);
   const adClicks = Object.values(state.adClicks).reduce((n, v) => n + Number(v || 0), 0);
   return {
-    onlineNow, activeToday, totalInstalls: devices.length,
+    onlineNow, activeToday, activeMonth: monthlyActiveSet.size, installsToday, installsMonth, totalInstalls: devices.length,
     activeDevices: devices.filter((d) => d.status === "online").length,
     inactiveDevices: devices.filter((d) => d.status === "inactive").length,
     possiblyRemoved: devices.filter((d) => d.status === "possibly_removed").length,
@@ -127,7 +137,7 @@ function trimOldData(state, now) {
   const cutoff = now - EVENT_RETENTION_MS;
   for (const [id, ts] of Object.entries(state.processedEvents)) if (Number(ts) < cutoff) delete state.processedEvents[id];
   const dayCutoff = new Date(now - EVENT_RETENTION_MS).toISOString().slice(0, 10);
-  for (const mapName of ["dailyActive", "dailyVisits", "downloadsByDay"]) {
+  for (const mapName of ["dailyActive", "dailyVisits", "downloadsByDay", "installsByDay"]) {
     for (const key of Object.keys(state[mapName])) if (key < dayCutoff) delete state[mapName][key];
   }
 }
@@ -139,6 +149,44 @@ export async function onRequest({ request, env }) {
   let state;
   try { state = await loadState(kv); }
   catch { return json({ error: "Unable to read ADNAN_STATS" }, 503); }
+
+  const action = new URL(request.url).searchParams.get("action") || "";
+  if (action === "backup" && request.method === "GET") {
+    if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET))) return json({ error: "Unauthorized" }, 401);
+    const backup = {
+      format: "adnan-video-stats-backup",
+      schemaVersion: 2,
+      exportedAt: new Date().toISOString(),
+      sourceKey: STATE_KEY,
+      state,
+    };
+    return new Response(JSON.stringify(backup, null, 2), {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="adnan-video-backup-${new Date().toISOString().slice(0,10)}.json"`,
+      },
+    });
+  }
+  if (action === "restore" && request.method === "POST") {
+    if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET))) return json({ error: "Unauthorized" }, 401);
+    let backup;
+    try { backup = await request.json(); } catch { return json({ error: "Invalid backup JSON" }, 400); }
+    if (backup?.format !== "adnan-video-stats-backup" || !backup.state || typeof backup.state !== "object" || Array.isArray(backup.state)) {
+      return json({ error: "Backup format is not supported" }, 400);
+    }
+    const restored = normalizeState(backup.state);
+    if (!restored.installedDevices || !restored.processedEvents) return json({ error: "Backup is incomplete" }, 400);
+    restored.updatedAt = new Date().toISOString();
+    try {
+      await kv.put(STATE_KEY, JSON.stringify(restored));
+      state = restored;
+      return json({ ok: true, restoredDevices: Object.keys(restored.installedDevices).length, updatedAt: restored.updatedAt });
+    } catch {
+      return json({ error: "Unable to restore backup to ADNAN_STATS" }, 503);
+    }
+  }
 
   if (request.method === "GET") {
     if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET))) return json({ error: "Unauthorized" }, 401);
@@ -193,7 +241,8 @@ export async function onRequest({ request, env }) {
     if (!dayList.includes(deviceId)) state.dailyActive[today] = [...dayList, deviceId];
 
     if (event === "app_first_open" && !previous) {
-      // Installation is counted from the first successful app open, not from APK download clicks.
+      state.installsByDay[today] = Number(state.installsByDay[today] || 0) + 1;
+      // Count one first-open registration per stable installation ID, regardless of APK source.
     } else if (event === "app_update") {
       state.totalUpdates = Number(state.totalUpdates || 0) + 1;
       state.updatesByVersion[appVersion] = Number(state.updatesByVersion[appVersion] || 0) + 1;
