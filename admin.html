@@ -272,7 +272,7 @@
           maintenance_message: "التطبيق قيد الصيانة حالياً، سنعود قريباً.",
           blocked_countries: [],
           country_block_message: "عذراً، الخدمة غير متاحة في منطقتك حالياً.",
-          latest_version: "1.5.2",
+          latest_version: "1.6.1",
           blocked_versions: [],
           blocked_version_message: "تم تعطيل هذا الإصدار. للاستمرار في استخدام التطبيق، يرجى تثبيت أحدث تحديث.",
           force_update: false,
@@ -1326,7 +1326,7 @@
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3"><p class="text-[11px] text-slate-400">تثبيتات آخر 30 يوماً</p><p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-cyan-300 mt-0.5">${sd ? fmtNum(sd.installsMonth) : "—"}</p></div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3"><p class="text-[11px] text-slate-400">نشطون آخر 30 يوماً</p><p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-violet-300 mt-0.5">${sd ? fmtNum(sd.activeMonth) : "—"}</p></div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
-                  <p class="text-[11px] text-slate-400">متصل الآن (آخر 10 دقائق)</p>
+                  <p class="text-[11px] text-slate-400">متصل الآن (آخر 15 دقيقة)</p>
                   <p dir="ltr" class="text-lg font-extrabold font-mono-tabular text-emerald-300 mt-0.5">${sd ? fmtNum(sd.onlineNow) : "—"}</p>
                 </div>
                 <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3">
@@ -1417,7 +1417,7 @@
               <div class="rounded-2xl bg-[#10182C] border border-slate-800 p-3 space-y-2">
                 <div class="flex items-center justify-between"><p class="text-xs font-bold text-slate-200">سجل الأجهزة (معرّفات تطبيق مستعارة)</p><span class="text-[10px] text-slate-500">آخر 500 جهاز</span></div>
                 <div class="max-h-72 overflow-auto space-y-1.5">
-                  ${sd && sd.devices && sd.devices.length ? sd.devices.slice(0,100).map((d) => `<div class="grid grid-cols-[1fr_auto] gap-2 border-b border-slate-800/70 pb-1.5 text-[10px]"><div class="min-w-0"><p dir="ltr" class="font-mono-tabular text-slate-300 truncate">${esc(d.deviceId)}</p><p class="text-slate-500">${esc(d.countryName || d.country)} · v${esc(d.appVersion || "?")}</p></div><div class="text-left"><span class="${d.status === "online" ? "text-emerald-300" : d.status === "possibly_removed" ? "text-rose-300" : "text-amber-300"}">${d.status === "online" ? "نشط الآن" : d.status === "possibly_removed" ? "يُحتمل حذف التطبيق" : "غير نشط"}</span><p dir="ltr" class="text-slate-500">${d.lastSeen ? new Date(d.lastSeen).toLocaleDateString("ar-EG") : "—"}</p></div></div>`).join("") : `<p class="text-[11px] text-slate-400">لم تصل بيانات أجهزة بعد.</p>`}
+                  ${sd && sd.devices && sd.devices.length ? sd.devices.slice(0,500).map((d) => `<div class="grid grid-cols-[1fr_auto] gap-2 border-b border-slate-800/70 pb-1.5 text-[10px]"><div class="min-w-0"><p dir="ltr" class="font-mono-tabular text-slate-300 truncate">${esc(d.deviceId)}</p><p class="text-slate-500">${esc(d.countryName || d.country)} · v${esc(d.appVersion || "?")}</p><p class="text-slate-600">أول تسجيل: ${d.firstSeen ? new Date(d.firstSeen).toLocaleString("ar-EG") : "غير متاح"}</p></div><div class="text-left"><span class="${d.status === "online" ? "text-emerald-300" : d.status === "possibly_removed" ? "text-rose-300" : "text-amber-300"}">${d.status === "online" ? "نشط الآن" : d.status === "possibly_removed" ? "يُحتمل حذف التطبيق" : "غير نشط"}</span><p dir="ltr" class="text-slate-500">${d.lastSeen ? new Date(d.lastSeen).toLocaleString("ar-EG") : "—"}</p></div></div>`).join("") : `<p class="text-[11px] text-slate-400">لم تصل بيانات أجهزة بعد.</p>`}
                 </div>
               </div>
             </div>
