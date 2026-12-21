@@ -10,17 +10,10 @@
   "apk_url_arm32": "https://github.com/Adnan20262027/adnan-video-site/releases/download/v1.6.3/Adnan-Video-armeabi-v7a.apk",
   "inbox_messages": [
     {
-      "id": "msg_03",
-      "title": "تحديث جديد",
-      "body": "تحديث v1.6.2: تحسين سرعه جلب الجودات واستقرار الاتصال بالخادم، مع تحسينات أداء محرك التحميل.",
-      "date": "2026-12-18",
-      "action_url": "https://t.me/adnan_downloader"
-    },
-    {
-      "id": "msg_06",
-      "title": "أهلاً بكم في Adnan Video",
-      "body": "مرحبا بكم زور صفحتنا علا تليجراام...",
-      "date": "2026-12-11",
+      "id": "msg_07",
+      "title": "مرحبا بكم",
+      "body": "مرحبا بكم يرجا تحديث الاصدار الاخير",
+      "date": "2026-12-21",
       "action_url": "https://t.me/adnan_downloader"
     }
   ],
