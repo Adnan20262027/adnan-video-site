@@ -32,6 +32,8 @@
     "a506fd3ebf030a04"
   ],
   "banned_device_ids": [],
-  "blocked_versions": [],
+  "blocked_versions": [
+    "1.6.0"
+  ],
   "blocked_version_message": "تم تعطيل هذا الإصدار. للاستمرار في استخدام التطبيق، يرجى تثبيت أحدث تحديث."
 }
