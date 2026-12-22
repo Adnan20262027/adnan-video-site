@@ -19,7 +19,7 @@
   ],
   "performance": {
     "parallel_download_enabled": true,
-    "max_concurrent_downloads": 2
+    "max_concurrent_downloads": 5
   },
   "developer_contact_url": "https://t.me/L55056",
   "custom_ad": {
